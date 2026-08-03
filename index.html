@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>House Points Tracker</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=atoshi@400,500,700&display=swap" rel="stylesheet">
+<style>
+:root, [data-theme="light"] {
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-base: 1rem; --text-lg: 1.125rem; --text-xl: 1.5rem;
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem;
+  --radius-sm: 0.375rem; --radius-md: 0.5rem; --radius-lg: 0.75rem;
+  --color-bg: #fffdf5; --color-surface: #fbfbf9; --color-surface-2: #f3f0ec; --color-border: #d4d1ca; --color-divider: #dcd9d5;
+  --color-text: #28251d; --color-text-muted: #66645e; --color-primary: #115397; --color-primary-hover: #0c3c70;
+  --color-primary-highlight: #ffcd00; --color-warning: #ed1d06; --color-warning-highlight: #ffe8cc; --color-success: #437a22;
+  --shadow-sm: 0 1px 2px rgba(40,37,29,0.06); --font-body: 'Satoshi', Inter, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; min-height:100%; }
+body { font-family: var(--font-body); font-size: var(--text-base); line-height:1.45; color: var(--color-text); background: var(--color-bg); }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+a { color: var(--color-primary); }
+table { border-collapse: collapse; width:100%; }
+th, td { text-align:left; vertical-align: top; }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset:2px; }
+.app-shell { max-width:1380px; margin:0 auto; padding: var(--space-4); }
+.app-header { display:flex; justify-content:space-between; align-items:center; gap: var(--space-4); margin-bottom: var(--space-4); padding: var(--space-4);
+  background: linear-gradient(90deg, #ffcd00 0%, #115397 33%, #ed1d06 66%, #009200 100%); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); color:#fff; }
+.title-block h1 { margin:0 0 var(--space-1); font-size: var(--text-xl); line-height:1.15; color:#fff; }
+.title-block p { margin:0; font-size: var(--text-sm); color:#f6f6f6; max-width:70ch; }
+.week-badge { display:inline-flex; align-items:center; gap: var(--space-2); padding:0.625rem 0.875rem; border-radius:999px; background:#ffcd00; border:0; color:#1b1b1b; font-weight:700; white-space:nowrap; }
+.tabs { display:flex; gap: var(--space-2); margin-bottom: var(--space-4); flex-wrap:wrap; }
+.tab-button { border:1px solid var(--color-border); background:var(--color-surface); color:var(--color-text); padding:0.75rem 1rem; border-radius: var(--radius-md); font-weight:700; }
+.tab-button[aria-selected="true"] { background: var(--color-primary); color:#fff; border-color: var(--color-primary); box-shadow:0 0 0 2px rgba(17,83,151,0.2); }
+.tab-panel { display:none; background: var(--color-surface); border:1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); box-shadow: var(--shadow-sm); }
+.tab-panel.active { display:block; }
+.panel-topline { display:flex; justify-content:space-between; align-items:center; gap: var(--space-4); flex-wrap:wrap; margin-bottom: var(--space-4); }
+.panel-topline h2 { margin:0; font-size: var(--text-lg); color:#115397; }
+.panel-topline p { margin: var(--space-1) 0 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+.form-grid { display:grid; grid-template-columns: minmax(420px, 1.35fr) minmax(340px, 0.95fr); gap: var(--space-4); align-items:start; }
+.field-card, .import-box, .sheet-box { border:1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-2); padding: var(--space-4); margin-bottom: var(--space-4); }
+.field-card h3, .import-box h3 { margin:0 0 var(--space-2); font-size: var(--text-base); }
+.field-card p, .import-box p { margin:0 0 var(--space-3); color: var(--color-text-muted); font-size: var(--text-sm); }
+.field-label { display:block; margin-bottom: var(--space-2); font-size: var(--text-sm); font-weight:700; }
+.student-selector { border:1px solid var(--color-border); border-radius: var(--radius-md); background:#fff; overflow:hidden; }
+.student-selector-toolbar { display:flex; justify-content:space-between; align-items:center; gap: var(--space-3); padding: var(--space-3); background: var(--color-surface-2); border-bottom:1px solid var(--color-divider); flex-wrap:wrap; }
+.selected-summary { font-size: var(--text-sm); font-weight:700; }
+.toolbar-actions, .actions-row { display:flex; gap: var(--space-2); flex-wrap:wrap; align-items:center; }
+.small-button, .button, .link-button { border-radius: var(--radius-md); border:1px solid var(--color-border); background:#fff; color:var(--color-text); padding:0.65rem 0.9rem; font-size: var(--text-sm); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap: var(--space-2); }
+.button.primary { background: var(--color-primary); color:#fff; border-color: var(--color-primary); }
+.button.primary:hover { background: var(--color-primary-hover); }
+.button.warning { background: var(--color-warning); border-color: var(--color-warning); color:#fff; }
+.student-list { max-height:460px; overflow:auto; padding: var(--space-2); display:grid; grid-template-columns:1fr 1fr; gap: var(--space-2); content-visibility:auto; }
+.student-option { display:flex; align-items:center; gap: var(--space-2); padding:0.7rem 0.75rem; border:1px solid var(--color-border); border-radius: var(--radius-sm); background:#fff; min-height:44px; }
+.student-option.selected { background: rgba(0,146,0,0.1); border-color:#009200; }
+.selection-tags { display:flex; flex-wrap:wrap; gap: var(--space-2); margin-top: var(--space-3); min-height:2rem; }
+.selection-tag { padding:0.4rem 0.65rem; border-radius:999px; background:#115397; border:0; color:#fff; font-size: var(--text-sm); font-weight:700; }
+.stack { display:grid; gap: var(--space-4); }
+select, textarea, input[type="text"] { width:100%; border:1px solid var(--color-border); border-radius: var(--radius-md); padding:0.75rem 0.85rem; background:#fff; }
+textarea { min-height:140px; resize:vertical; }
+.import-box textarea { min-height:160px; }
+.hint { font-size: var(--text-xs); color: var(--color-text-muted); margin-top: var(--space-2); }
+.status-line { min-height:1.3rem; font-size: var(--text-sm); font-weight:700; }
+.status-line.success { color: var(--color-success); }
+.status-line.warning { color: var(--color-warning); }
+.student-source-note { margin-top: var(--space-2); padding:0.65rem 0.8rem; border-radius: var(--radius-sm); background:#fff; border:1px solid var(--color-border); font-size: var(--text-sm); }
+.table-wrap { border:1px solid var(--color-border); border-radius: var(--radius-md); overflow:auto; background:#fff; }
+.record-table th, .record-table td, .rank-table th, .rank-table td { padding:0.75rem 0.8rem; border-bottom:1px solid var(--color-divider); font-size: var(--text-sm); }
+.record-table thead th, .rank-table th { background:#115397; color:#fff; font-size: var(--text-xs); text-transform:uppercase; letter-spacing:0.04em; }
+.record-table thead th { position:sticky; top:0; z-index:1; }
+.divider-row td { background: var(--color-warning-highlight); color:#5c3018; font-weight:700; }
+.empty-state { padding: var(--space-6); border:1px dashed var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-2); color: var(--color-text-muted); }
+.stats-grid { display:grid; grid-template-columns:1fr 1fr; gap: var(--space-4); align-items:start; }
+.stats-card { border:1px solid var(--color-border); border-radius: var(--radius-md); background:#fff; overflow:hidden; }
+.stats-card h3 { margin:0; padding: var(--space-4); border-bottom:1px solid var(--color-divider); background: var(--color-primary); color:#fff; font-size: var(--text-base); }
+.mono { font-variant-numeric: tabular-nums lining-nums; }
+.rank-top-row td { background: rgba(67,122,34,0.15) !important; }
+.rank-top-row:hover td { background: rgba(67,122,34,0.25) !important; }
+.rank-bottom-row td { background: rgba(237,29,6,0.10) !important; }
+.rank-bottom-row:hover td { background: rgba(237,29,6,0.18) !important; }
+.rank-badge { display:inline-block; margin-left:0.4em; font-size:0.7em; padding:0.1em 0.5em; border-radius:999px; font-weight:700; vertical-align:middle; }
+.rank-badge.top { background:#437a22; color:#fff; }
+.rank-badge.bottom { background:#ed1d06; color:#fff; }
+th[data-sort-active] { background:#0c3c70 !important; }
+th[data-sort-active]::after { content: attr(data-sort-active); margin-left:0.4em; font-size:0.75em; opacity:0.85; }
+.sheet-box code { display:block; background:#fff; border:1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-3); white-space:pre-wrap; word-break:break-word; margin-top: var(--space-2); font-size: var(--text-sm); }
+.loading-overlay { display:none; position:fixed; inset:0; background:rgba(255,253,245,0.88); z-index:200; align-items:center; justify-content:center; flex-direction:column; gap: var(--space-4); }
+.loading-overlay.visible { display:flex; }
+.spinner { width:36px; height:36px; border:3px solid var(--color-border); border-top-color: var(--color-primary); border-radius:50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-msg { color: var(--color-text-muted); font-size: var(--text-sm); font-weight:700; }
+.modal-backdrop { display:none; position:fixed; inset:0; background:rgba(28,25,19,0.55); z-index:100; align-items:center; justify-content:center; padding: var(--space-4); }
+.modal-backdrop.visible { display:flex; }
+.modal-box { background: var(--color-surface); border:1px solid var(--color-border); border-radius: var(--radius-lg); max-width:540px; width:100%; padding: var(--space-6); box-shadow:0 12px 32px rgba(28,25,19,0.18); }
+.modal-box h3 { margin:0 0 var(--space-3); font-size: var(--text-base); }
+.modal-box pre { background: var(--color-surface-2); border:1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-3); font-size: var(--text-xs); white-space:pre-wrap; word-break:break-word; max-height:320px; overflow:auto; margin-bottom: var(--space-4); }
+.modal-footer { display:flex; gap: var(--space-2); justify-content:flex-end; flex-wrap:wrap; }
+.undo-toast { display:none; position:fixed; bottom: var(--space-6); left:50%; transform:translateX(-50%); background: var(--color-primary); color:#fff; padding:0.75rem 1.25rem; border-radius:999px; font-size: var(--text-sm); font-weight:700; z-index:150; gap: var(--space-3); align-items:center; box-shadow:0 4px 12px rgba(28,25,19,0.18); white-space:nowrap; }
+.undo-toast.visible { display:flex; }
+.undo-toast button { background:#fff; color: var(--color-primary); border:0; border-radius:999px; padding:0.3rem 0.75rem; font-size: var(--text-sm); font-weight:700; cursor:pointer; }
+.settings-panel { border:1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-2); padding: var(--space-4); margin-top: var(--space-4); }
+.settings-panel h3 { margin:0 0 var(--space-3); font-size: var(--text-base); }
+.settings-row { display:flex; gap: var(--space-2); align-items:flex-end; flex-wrap:wrap; margin-bottom: var(--space-3); }
+.settings-row .settings-label { font-size: var(--text-sm); font-weight:700; display:block; margin-bottom: var(--space-1); }
+.settings-row .settings-input { flex:1; min-width:200px; }
+.data-actions-row { display:flex; gap: var(--space-2); flex-wrap:wrap; margin-top: var(--space-2); }
+.no-persistence-warning { background:#fff8e1; border:1px solid #f0c040; color:#5c4010; border-radius: var(--radius-sm); padding: var(--space-3); font-size: var(--text-sm); margin-top: var(--space-3); display:none; }
+.no-persistence-warning.visible { display:block; }
+.pending-sync-banner { background:#fdeeee; border:1px solid #ed1d06; color:#7a1d10; border-radius: var(--radius-sm); padding: var(--space-3); font-size: var(--text-sm); margin-top: var(--space-3); display:none; align-items:center; justify-content:space-between; gap: var(--space-2); flex-wrap:wrap; }
+.pending-sync-banner.visible { display:flex; }
+@media (max-width: 980px) { .form-grid, .stats-grid { grid-template-columns:1fr; } .student-list { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div class="loading-overlay" id="loadingOverlay" role="status" aria-live="polite">
+  <div class="spinner"></div>
+  <p class="loading-msg" id="loadingMsg">Loading...</p>
+</div>
+
+<!-- Prompt preview modal -->
+<div class="modal-backdrop" id="promptModal" role="dialog" aria-modal="true" aria-labelledby="promptModalTitle">
+  <div class="modal-box">
+    <h3 id="promptModalTitle">Prompt Block Preview <span id="promptModalWeek"></span></h3>
+    <pre id="promptPreviewContent"></pre>
+    <div class="modal-footer">
+      <button class="small-button" id="promptModalClose">Cancel</button>
+      <button class="button primary" id="promptModalCopy">Copy to Clipboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- Undo cutoff toast -->
+<div class="undo-toast" id="undoToast" role="status">
+  <span id="undoToastMsg">Week closed.</span>
+  <button id="undoToastBtn">Undo</button>
+</div>
+
+<div class="app-shell">
+  <header class="app-header">
+    <div class="title-block">
+      <h1>House Points Tracker</h1>
+      <p>Desktop-first tool for fast daily house point entry, automatic spreadsheet student sync on open, clear weekly cutoffs, and live rankings.</p>
+    </div>
+    <div class="week-badge" id="headerWeekBadge">Current cutoff period: Week 1</div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="House Points Tracker tabs">
+    <button class="tab-button" id="tabButton1" role="tab" aria-selected="true" aria-controls="tab1">Add House Points</button>
+    <button class="tab-button" id="tabButton2" role="tab" aria-selected="false" aria-controls="tab2">Record &amp; Export</button>
+    <button class="tab-button" id="tabButton3" role="tab" aria-selected="false" aria-controls="tab3">Stats &amp; Rankings</button>
+  </nav>
+
+  <main>
+    <section class="tab-panel active" id="tab1" role="tabpanel" aria-labelledby="tabButton1">
+      <div class="panel-topline">
+        <div><h2>Add House Points</h2><p>Current cutoff period: <strong id="tab1WeekLabel">Week 1</strong></p></div>
+      </div>
+      <div class="form-grid">
+        <div class="stack">
+          <div class="field-card">
+            <h3>Select one or more students</h3>
+            <p>This multi-select list is the main daily entry control. When the spreadsheet is connected, the app automatically loads the saved student list as soon as it opens.</p>
+            <label class="field-label" for="studentSearch">Find student</label>
+            <input type="text" id="studentSearch" placeholder="Type a student name to filter the list">
+            <div class="student-selector">
+              <div class="student-selector-toolbar">
+                <div class="selected-summary" id="selectedCountLabel">0 students selected</div>
+                <div class="toolbar-actions">
+                  <button type="button" class="small-button" id="selectAllButton">Select All Visible</button>
+                  <button type="button" class="small-button" id="clearSelectionButton">Clear Selection</button>
+                </div>
+              </div>
+              <div class="student-list" id="studentList"></div>
+            </div>
+            <div class="selection-tags" id="selectionTags" aria-live="polite"></div>
+          </div>
+
+          <div class="import-box">
+            <h3>Import Students</h3>
+            <p>Paste one student per line, then save the full list to the spreadsheet. After that, the app can sync the saved list automatically every time it opens.</p>
+            <label class="field-label" for="studentImportBox">Bulk student import</label>
+            <textarea id="studentImportBox" placeholder="Example:&#10;Khan&#10;Carter&#10;Smith"></textarea>
+            <div class="actions-row"><button type="button" class="button" id="importStudentsButton">Import Student List</button></div>
+            <div class="status-line" id="studentImportStatus" aria-live="polite"></div>
+            <div class="student-source-note" id="studentSourceNote">Student source: built-in starter list.</div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="field-card">
+            <label class="field-label" for="attributeSelect">IB PYP Learner Profile attribute</label>
+            <select id="attributeSelect"></select>
+          </div>
+          <div class="field-card">
+            <label class="field-label" for="teacherNotes">Reason / Teacher Notes</label>
+            <textarea id="teacherNotes" placeholder="Example: Helped a classmate understand the task and showed strong teamwork."></textarea>
+            <div class="hint">Tip: Keep notes short and useful so they can be reused later in parent comment prompts. Notes are automatically sanitized before being saved to the spreadsheet.</div>
+          </div>
+          <div class="field-card">
+            <div class="actions-row"><button type="button" class="button primary" id="saveEntryButton">Save Entry</button></div>
+            <div class="status-line" id="saveStatus" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab2" role="tabpanel" aria-labelledby="tabButton2">
+      <div class="panel-topline">
+        <div><h2>Record &amp; Export</h2><p>Current cutoff period: <strong id="tab2WeekLabel">Week 1</strong></p></div>
+        <div class="actions-row">
+          <button type="button" class="button" id="copyPromptButton">Copy Prompt Block for Current Week</button>
+          <button type="button" class="button warning" id="cutoffButton">Cut Off</button>
+          <button type="button" class="small-button" id="restartWeekButton" title="Reset the week counter back to Week 1 without deleting entries">Restart Week Count</button>
+          <a class="link-button" id="sheetLink" href="https://docs.google.com/spreadsheets/d/1fkC7_SA6vWDII5TqN9TuLnrj1k0lJ6g4jaRQAVioju4/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer">Open Spreadsheet</a>
+        </div>
+      </div>
+      <div class="status-line" id="copyStatus" aria-live="polite"></div>
+
+      <div id="recordArea"></div>
+
+      <div class="settings-panel">
+        <h3>⚙️ Settings &amp; Data</h3>
+        <div class="settings-row">
+          <div style="flex:1; min-width:200px;">
+            <label class="settings-label" for="scriptUrlInput">Google Apps Script URL</label>
+            <input class="settings-input" type="text" id="scriptUrlInput" placeholder="https://script.google.com/macros/.../exec" autocomplete="off" spellcheck="false">
+          </div>
+          <button class="button primary" id="saveScriptUrlBtn" style="flex-shrink:0; align-self:flex-end;">Save URL</button>
+        </div>
+        <div id="scriptUrlStatus" class="status-line"></div>
+
+        <div class="no-persistence-warning" id="noPersistenceWarning">
+          <strong>No spreadsheet connected.</strong> All entries are stored in memory only. Close the tab and your data will be lost. Add a Google Apps Script URL above, or export a backup below.
+        </div>
+
+        <div class="pending-sync-banner" id="pendingSyncBanner">
+          <span id="pendingSyncMsg">Some entries have not been saved to the spreadsheet yet.</span>
+          <button class="small-button" id="retrySyncBtn" type="button">Retry Sync Now</button>
+        </div>
+
+        <div class="data-actions-row">
+          <button class="small-button" id="exportJsonBtn">Export JSON Backup</button>
+          <label class="small-button" style="cursor:pointer;">Import JSON Backup
+            <input type="file" id="importJsonInput" accept=".json" style="display:none;">
+          </label>
+        </div>
+        <div id="dataActionStatus" class="status-line" style="margin-top: var(--space-2);"></div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab3" role="tabpanel" aria-labelledby="tabButton3">
+      <div class="panel-topline">
+        <div><h2>Stats &amp; Rankings</h2><p>Live rankings update every time you save an entry or cut off a week.</p></div>
+      </div>
+      <div id="statsArea"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const STUDENT_LIST = ["Aisha Khan","Ben Carter","Chloe Smith","Daniel Lopez","Eva Patel","Finn Johnson","Grace Wilson","Hugo Martinez","Isla Brown","Jacob Taylor","Layla Thomas","Mason White","Nora Garcia","Oscar Harris","Poppy Martin","Rayan Clark","Sofia Lewis","Theo Walker","Uma Hall","Zara Young"];
+const LEARNER_PROFILE_ATTRIBUTES = ["Inquirer","Knowledgeable","Thinker","Communicator","Principled","Open-minded","Caring","Risk-taker","Balanced","Reflective"];
+
+// Runtime-editable script URL, persisted in localStorage so it survives reloads.
+let runtimeScriptUrl = localStorage.getItem('hpt_scriptUrl') || "https://script.google.com/macros/s/AKfycbyr0lTzE8m4b-aez4zj46aBRUT8bFmnYlmUcYR3qDxnN1L9NLYrWmJWD1nlykKtNgc/exec";
+const SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1fkC7_SA6vWDII5TqN9TuLnrj1k0lJ6g4jaRQAVioju4/edit?gid=0#gid=0";
+
+const state = {
+  currentWeek: 1,
+  nextEntryId: 1,
+  entries: [],
+  selectedStudents: new Set(),
+  students: [...STUDENT_LIST],
+  studentSourceLabel: "built-in starter list",
+  currentTab: "tab1",
+  studentSort: { column: "allTime", direction: "desc" },
+  attrSort: { column: "allTime", direction: "desc" },
+  undoStack: [],
+  // Sync-failure fix: queue of rows/actions that failed to reach the sheet, retried automatically and manually.
+  pendingSync: JSON.parse(localStorage.getItem('hpt_pendingSync') || '[]')
+};
+
+// --- DOM refs ---
+const tabButtons = Array.from(document.querySelectorAll('.tab-button'));
+const tabPanels = Array.from(document.querySelectorAll('.tab-panel'));
+const studentListEl = document.getElementById('studentList');
+const selectionTagsEl = document.getElementById('selectionTags');
+const selectedCountLabel = document.getElementById('selectedCountLabel');
+const studentSearch = document.getElementById('studentSearch');
+const attributeSelect = document.getElementById('attributeSelect');
+const teacherNotes = document.getElementById('teacherNotes');
+const saveStatus = document.getElementById('saveStatus');
+const copyStatus = document.getElementById('copyStatus');
+const studentImportStatus = document.getElementById('studentImportStatus');
+const studentImportBox = document.getElementById('studentImportBox');
+const studentSourceNote = document.getElementById('studentSourceNote');
+const recordArea = document.getElementById('recordArea');
+const statsArea = document.getElementById('statsArea');
+const headerWeekBadge = document.getElementById('headerWeekBadge');
+const tab1WeekLabel = document.getElementById('tab1WeekLabel');
+const tab2WeekLabel = document.getElementById('tab2WeekLabel');
+const sheetLink = document.getElementById('sheetLink');
+const loadingOverlay = document.getElementById('loadingOverlay');
+const loadingMsg = document.getElementById('loadingMsg');
+const promptModal = document.getElementById('promptModal');
+const promptModalWeek = document.getElementById('promptModalWeek');
+const promptPreviewContent = document.getElementById('promptPreviewContent');
+const undoToast = document.getElementById('undoToast');
+const undoToastMsg = document.getElementById('undoToastMsg');
+const undoToastBtn = document.getElementById('undoToastBtn');
+const scriptUrlInput = document.getElementById('scriptUrlInput');
+const saveScriptUrlBtn = document.getElementById('saveScriptUrlBtn');
+const scriptUrlStatus = document.getElementById('scriptUrlStatus');
+const exportJsonBtn = document.getElementById('exportJsonBtn');
+const importJsonInput = document.getElementById('importJsonInput');
+const dataActionStatus = document.getElementById('dataActionStatus');
+const noPersistenceWarning = document.getElementById('noPersistenceWarning');
+const pendingSyncBanner = document.getElementById('pendingSyncBanner');
+const pendingSyncMsg = document.getElementById('pendingSyncMsg');
+const retrySyncBtn = document.getElementById('retrySyncBtn');
+
+// --- Initialize ---
+async function initialize() {
+  renderAttributeOptions();
+  renderWeekLabels();
+  renderRecords();
+  renderStats();
+  wireEvents();
+  updateSheetLink();
+
+  scriptUrlInput.value = runtimeScriptUrl;
+
+  renderStudentChecklist();
+
+  showLoading("Loading students...");
+  await syncStudentsOnAppOpen();
+  showLoading("Loading entries...");
+  await syncEntriesOnAppOpen();
+  hideLoading();
+
+  updatePersistenceWarning();
+  updatePendingSyncBanner();
+  // Sync-failure fix: try flushing any queued rows left over from a previous failed session.
+  if (state.pendingSync.length) {
+    await flushPendingSync();
+  }
+}
+
+function wireEvents() {
+  tabButtons.forEach(button => button.addEventListener('click', () => switchTab(button.getAttribute('aria-controls'))));
+  studentSearch.addEventListener('input', renderStudentChecklist);
+  document.getElementById('selectAllButton').addEventListener('click', selectAllVisibleStudents);
+  document.getElementById('clearSelectionButton').addEventListener('click', clearSelection);
+  document.getElementById('saveEntryButton').addEventListener('click', saveEntry);
+  document.getElementById('copyPromptButton').addEventListener('click', openPromptPreview);
+  document.getElementById('cutoffButton').addEventListener('click', cutOffWeek);
+  document.getElementById('restartWeekButton').addEventListener('click', restartWeekCount);
+  document.getElementById('importStudentsButton').addEventListener('click', importStudentsToSpreadsheet);
+
+  document.getElementById('promptModalClose').addEventListener('click', () => promptModal.classList.remove('visible'));
+  document.getElementById('promptModalCopy').addEventListener('click', copyFromModal);
+  promptModal.addEventListener('click', (e) => { if (e.target === promptModal) promptModal.classList.remove('visible'); });
+
+  undoToastBtn.addEventListener('click', undoCutoff);
+
+  saveScriptUrlBtn.addEventListener('click', saveScriptUrl);
+  exportJsonBtn.addEventListener('click', exportJson);
+  importJsonInput.addEventListener('change', importJson);
+  retrySyncBtn.addEventListener('click', () => flushPendingSync(true));
+
+  // Sync-failure fix: retry automatically when the browser regains connectivity.
+  window.addEventListener('online', () => flushPendingSync());
+}
+
+function showLoading(msg) { loadingMsg.textContent = msg || "Loading..."; loadingOverlay.classList.add('visible'); }
+function hideLoading() { loadingOverlay.classList.remove('visible'); }
+
+function switchTab(tabId) {
+  state.currentTab = tabId;
+  tabButtons.forEach(button => button.setAttribute('aria-selected', String(button.getAttribute('aria-controls') === tabId)));
+  tabPanels.forEach(panel => panel.classList.toggle('active', panel.id === tabId));
+}
+
+function renderAttributeOptions() {
+  attributeSelect.innerHTML = LEARNER_PROFILE_ATTRIBUTES.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+}
+
+// --- Student checklist ---
+function renderStudentChecklist() {
+  const term = studentSearch.value.trim().toLowerCase();
+  const visible = state.students.filter(n => n.toLowerCase().includes(term));
+  if (!visible.length) {
+    studentListEl.innerHTML = `<div class="empty-state">No students match this search.</div>`;
+    updateSelectionSummary();
+    updateStudentSourceLabel();
+    return;
+  }
+  studentListEl.innerHTML = visible.map((name, i) => {
+    const checked = state.selectedStudents.has(name);
+    return `<label class="student-option ${checked ? 'selected' : ''}" for="student-${i}">
+      <input type="checkbox" id="student-${i}" data-student-name="${escapeHtml(name)}" ${checked ? 'checked' : ''}>
+      <span>${escapeHtml(name)}</span>
+    </label>`;
+  }).join('');
+  studentListEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener('change', (e) => {
+      const name = e.target.getAttribute('data-student-name');
+      if (e.target.checked) state.selectedStudents.add(name); else state.selectedStudents.delete(name);
+      renderStudentChecklist();
+      updateSelectionSummary();
+      updateStudentSourceLabel();
+    });
+  });
+}
+function updateSelectionSummary() {
+  const selected = Array.from(state.selectedStudents);
+  selectedCountLabel.textContent = `${selected.length} student${selected.length === 1 ? '' : 's'} selected`;
+  selectionTagsEl.innerHTML = selected.length
+    ? selected.map(n => `<span class="selection-tag">${escapeHtml(n)}</span>`).join('')
+    : `<span class="hint">No students selected yet.</span>`;
+}
+function updateStudentSourceLabel() {
+  studentSourceNote.textContent = `Student source: ${state.studentSourceLabel}. Total students: ${state.students.length}.`;
+}
+function selectAllVisibleStudents() {
+  const term = studentSearch.value.trim().toLowerCase();
+  state.students.filter(n => n.toLowerCase().includes(term)).forEach(n => state.selectedStudents.add(n));
+  renderStudentChecklist(); updateSelectionSummary();
+}
+function clearSelection() { state.selectedStudents.clear(); renderStudentChecklist(); updateSelectionSummary(); }
+
+// --- Formula-injection fix ---
+// Any cell value that would be interpreted by Sheets as a formula/lookup trigger
+// (=, +, -, @, tab, CR) gets a leading apostrophe so Sheets always stores it as plain text.
+function sanitizeForSheet(value) {
+  let v = value === null || value === undefined ? "" : String(value);
+  v = v.replace(/[\r\n\t]/g, " ").trim();
+  if (/^[=+\-@]/.test(v)) v = "'" + v;
+  return v;
+}
+
+// --- Save entry ---
+async function saveEntry() {
+  clearStatusMessages();
+  if (!state.selectedStudents.size) {
+    setStatus(saveStatus, "Select at least one student before saving.", "warning");
+    return;
+  }
+  const attribute = sanitizeForSheet(attributeSelect.value);
+  const notes = sanitizeForSheet(teacherNotes.value.trim());
+  const now = new Date();
+  const date = formatDate(now);
+  const timestamp = now.toISOString();
+  const period = `Week ${state.currentWeek}`;
+
+  const newRows = Array.from(state.selectedStudents).map(studentName => ({
+    kind: "entry",
+    entryId: state.nextEntryId++,
+    date, timestamp,
+    cutoffPeriod: period,
+    studentName: sanitizeForSheet(studentName),
+    attribute,
+    notes,
+    cutoffMarker: ""
+  }));
+
+  state.entries.push(...newRows);
+  renderRecords(); renderStats();
+  setStatus(saveStatus, `Saved ${newRows.length} entr${newRows.length === 1 ? 'y' : 'ies'} for ${period}.`, "success");
+  teacherNotes.value = "";
+
+  await pushEntriesToGoogleSheet(newRows);
+  updatePersistenceWarning();
+  updatePendingSyncBanner();
+}
+
+// --- Cut off week with undo ---
+async function cutOffWeek() {
+  clearStatusMessages();
+  if (!window.confirm(`Close Week ${state.currentWeek} and start Week ${state.currentWeek + 1}?`)) return;
+  const currentWeek = state.currentWeek;
+
+  const snapshot = { week: currentWeek, nextId: state.nextEntryId, entries: JSON.parse(JSON.stringify(state.entries)) };
+  state.undoStack.push(snapshot);
+
+  const cutoffRow = {
+    kind: "cutoff",
+    entryId: "",
+    date: formatDate(new Date()),
+    timestamp: new Date().toISOString(),
+    cutoffPeriod: `Week ${currentWeek}`,
+    studentName: `--- END OF WEEK ${currentWeek} ---`,
+    attribute: "",
+    notes: "",
+    cutoffMarker: "CUTOFF_END"
+  };
+  state.entries.push(cutoffRow);
+  state.currentWeek += 1;
+  renderWeekLabels(); renderRecords(); renderStats();
+
+  undoToastMsg.textContent = `Week ${currentWeek} closed. Now on Week ${state.currentWeek}.`;
+  undoToast.classList.add('visible');
+  clearTimeout(window.undoTimer);
+  window.undoTimer = setTimeout(() => undoToast.classList.remove('visible'), 8000);
+
+  await pushEntriesToGoogleSheet([cutoffRow]);
+  updatePendingSyncBanner();
+}
+// --- Restart week count (does not delete any entries, just resets the counter/label) ---
+function restartWeekCount() {
+  clearStatusMessages();
+  if (!window.confirm("Restart the week counter back to Week 1? Existing entries and their recorded week labels are kept as-is; only new entries will use the new count.")) return;
+  state.currentWeek = 1;
+  state.undoStack = [];
+  // Persist the reset moment so a future spreadsheet sync doesn't recompute an
+  // old week number from cutoff rows that existed before this restart.
+  const resetAt = new Date().toISOString();
+  localStorage.setItem('hpt_weekResetAt', resetAt);
+  renderWeekLabels(); renderRecords(); renderStats();
+  setStatus(copyStatus, "Week count restarted. You are now on Week 1.", "success");
+}
+
+function undoCutoff() {
+  const snapshot = state.undoStack.pop();
+  if (!snapshot) return;
+  state.entries = snapshot.entries;
+  state.currentWeek = snapshot.week;
+  state.nextEntryId = snapshot.nextId;
+  renderWeekLabels(); renderRecords(); renderStats();
+  undoToast.classList.remove('visible');
+  setStatus(copyStatus, `Undo: Week ${snapshot.week} re-opened. Note: if the cutoff row already reached the spreadsheet, delete its row there manually to stay in sync.`, "success");
+}
+
+// --- Import students ---
+async function importStudentsToSpreadsheet() {
+  clearStatusMessages();
+  const imported = parseStudentImport(studentImportBox.value);
+  if (!imported.length) {
+    setStatus(studentImportStatus, "Paste at least one student name, one per line.", "warning");
+    return;
+  }
+  state.students = imported;
+  state.selectedStudents.clear();
+  renderStudentChecklist();
+
+  if (!runtimeScriptUrl) {
+    state.studentSourceLabel = "imported (session only, no spreadsheet connected)";
+    renderStudentChecklist();
+    setStatus(studentImportStatus, `${imported.length} students imported in this session. Add a script URL in Settings to persist.`, "warning");
+    return;
+  }
+  try {
+    await callGoogleScript({ action: "replaceStudents", students: imported.map(sanitizeForSheet) });
+    state.studentSourceLabel = "spreadsheet-backed imported list";
+    renderStudentChecklist();
+    setStatus(studentImportStatus, `${imported.length} students saved to spreadsheet.`, "success");
+  } catch (e) {
+    // Sync-failure fix: queue the action instead of just warning and losing it.
+    queuePendingSync({ type: "replaceStudents", payload: { action: "replaceStudents", students: imported.map(sanitizeForSheet) } });
+    state.studentSourceLabel = "imported (pending sync to spreadsheet)";
+    renderStudentChecklist();
+    setStatus(studentImportStatus, `${imported.length} students loaded in app. Spreadsheet unreachable — will retry automatically.`, "warning");
+    updatePendingSyncBanner();
+  }
+}
+
+// --- Settings: editable script URL ---
+function saveScriptUrl() {
+  const val = scriptUrlInput.value.trim();
+  if (val && !val.startsWith("https://script.google.com")) {
+    setStatus(scriptUrlStatus, "URL must start with https://script.google.com", "warning");
+    return;
+  }
+  runtimeScriptUrl = val;
+  localStorage.setItem('hpt_scriptUrl', val);
+  setStatus(scriptUrlStatus, val ? "Script URL saved for this session." : "Script URL cleared.", "success");
+  updatePersistenceWarning();
+}
+
+// --- Sync-failure fix: persistent pending-sync queue ---
+function queuePendingSync(item) {
+  item.queuedAt = new Date().toISOString();
+  state.pendingSync.push(item);
+  localStorage.setItem('hpt_pendingSync', JSON.stringify(state.pendingSync));
+}
+function updatePendingSyncBanner() {
+  if (state.pendingSync.length) {
+    pendingSyncMsg.textContent = `${state.pendingSync.length} change${state.pendingSync.length === 1 ? '' : 's'} not yet saved to the spreadsheet.`;
+    pendingSyncBanner.classList.add('visible');
+  } else {
+    pendingSyncBanner.classList.remove('visible');
+  }
+}
+async function flushPendingSync(manual) {
+  if (!runtimeScriptUrl || !state.pendingSync.length) {
+    if (manual) setStatus(dataActionStatus, "Nothing to sync right now.", "success");
+    return;
+  }
+  const queue = [...state.pendingSync];
+  const stillPending = [];
+  for (const item of queue) {
+    try {
+      await callGoogleScript(item.payload);
+    } catch (e) {
+      stillPending.push(item);
+    }
+  }
+  state.pendingSync = stillPending;
+  localStorage.setItem('hpt_pendingSync', JSON.stringify(state.pendingSync));
+  updatePendingSyncBanner();
+  if (manual) {
+    setStatus(dataActionStatus, stillPending.length ? `${stillPending.length} item(s) still could not sync. Will keep retrying.` : "All pending changes synced to the spreadsheet.", stillPending.length ? "warning" : "success");
+  }
+}
+
+// --- Persistence warning ---
+function updatePersistenceWarning() {
+  if (!runtimeScriptUrl && state.entries.filter(e => e.kind === "entry").length > 0) {
+    noPersistenceWarning.classList.add('visible');
+  } else {
+    noPersistenceWarning.classList.remove('visible');
+  }
+}
+
+// --- JSON export / import (manual backup, doubles as scalability safety net) ---
+function exportJson() {
+  const payload = JSON.stringify({
+    exportedAt: new Date().toISOString(),
+    currentWeek: state.currentWeek,
+    nextEntryId: state.nextEntryId,
+    students: state.students,
+    entries: state.entries
+  }, null, 2);
+  const blob = new Blob([payload], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `house-points-backup-week${state.currentWeek}-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  setStatus(dataActionStatus, "JSON backup downloaded.", "success");
+}
+function importJson(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function (ev) {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!Array.isArray(data.entries)) throw new Error("Invalid format");
+      state.entries = data.entries;
+      state.currentWeek = typeof data.currentWeek === "number" ? data.currentWeek : 1;
+      state.nextEntryId = typeof data.nextEntryId === "number" ? data.nextEntryId
+        : Math.max(0, ...data.entries.filter(r => r.kind === "entry").map(r => Number(r.entryId) || 0)) + 1;
+      if (Array.isArray(data.students) && data.students.length) {
+        state.students = normalizeStudentNames(data.students);
+        state.studentSourceLabel = "imported JSON backup";
+      }
+      renderWeekLabels(); renderRecords(); renderStats(); renderStudentChecklist();
+      updatePersistenceWarning();
+      setStatus(dataActionStatus, `Backup loaded: ${data.entries.filter(r=>r.kind==='entry').length} entries, Week ${state.currentWeek}.`, "success");
+    } catch (err) {
+      setStatus(dataActionStatus, "Import failed: file is not a valid House Points JSON backup.", "warning");
+    }
+    importJsonInput.value = "";
+  };
+  reader.readAsText(file);
+}
+
+// --- Prompt preview / copy ---
+function buildPromptBlock() {
+  const label = `Week ${state.currentWeek}`;
+  const current = state.entries.filter(e => e.kind === "entry" && e.cutoffPeriod === label);
+  if (!current.length) return null;
+
+  // Group entries that share the same attribute AND the same notes text into one shared comment line.
+  const groups = [];
+  current.forEach(e => {
+    const key = `${e.attribute}|||${e.notes.trim().toLowerCase()}`;
+    let g = groups.find(g => g.key === key);
+    if (!g) { g = { key, attribute: e.attribute, notes: e.notes.trim(), names: [] }; groups.push(g); }
+    if (!g.names.includes(e.studentName)) g.names.push(e.studentName);
+  });
+
+  // Find the most recent Friday on/before today for the "WEEK OF" header.
+  const today = new Date();
+  const dayOfWeek = today.getDay(); // 0=Sun..6=Sat, Friday=5
+  const diffToFriday = (dayOfWeek - 5 + 7) % 7;
+  const friday = new Date(today);
+  friday.setDate(today.getDate() - diffToFriday);
+  const weekOfLabel = friday.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+
+  const lines = groups.map(g => `${g.attribute} | ${g.names.join(', ')} | ${g.notes}`);
+  return `WEEK OF: ${weekOfLabel}\n\nENTRIES:\n${lines.join('\n')}`;
+}
+function openPromptPreview() {
+  clearStatusMessages();
+  const block = buildPromptBlock();
+  if (!block) { setStatus(copyStatus, "No entries exist for the current week yet.", "warning"); return; }
+  promptPreviewContent.textContent = block;
+  promptModalWeek.textContent = `Week ${state.currentWeek}`;
+  promptModal.classList.add('visible');
+}
+async function copyFromModal() {
+  const text = promptPreviewContent.textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    promptModal.classList.remove('visible');
+    setStatus(copyStatus, "Copied to clipboard!", "success");
+  } catch (err) {
+    setStatus(copyStatus, "Copy failed — your browser may block clipboard access in this context.", "warning");
+  }
+}
+
+// --- Google Sheets sync ---
+async function syncEntriesOnAppOpen() {
+  if (!runtimeScriptUrl) return;
+  try {
+    const result = await callGoogleScript({ action: "getEntries" });
+    const entries = Array.isArray(result.entries) ? result.entries : [];
+    state.entries = entries.map(row => {
+      const kind = (row.cutoffMarker === "CUTOFF_END" || String(row.studentName).indexOf("--- END OF WEEK") === 0) ? "cutoff" : "entry";
+      // Bug fix: Google Sheets auto-converts date-like text into real Date cells, so values
+      // read back via getEntries can arrive as ISO timestamps instead of "03 Aug 2026" text.
+      // Normalize here so the Record table always shows a consistent, readable date.
+      const normalizedDate = normalizeDisplayDate(row.date);
+      return { kind, entryId: row.entryId, date: normalizedDate, timestamp: row.timestamp, cutoffPeriod: row.cutoffPeriod, studentName: row.studentName, attribute: row.attribute, notes: row.notes, cutoffMarker: row.cutoffMarker };
+    });
+    const maxId = Math.max(0, ...state.entries.filter(e => e.kind === "entry").map(e => Number(e.entryId) || 0));
+    state.nextEntryId = maxId + 1;
+
+    const resetAt = localStorage.getItem('hpt_weekResetAt');
+    let lastCutoffWeek = 0;
+    state.entries.forEach(e => {
+      if (e.kind === "cutoff") {
+        // Ignore cutoff rows that existed before the last "Restart Week Count" click,
+        // so the sheet's older markers can't override a deliberate reset.
+        if (resetAt && e.timestamp && e.timestamp < resetAt) return;
+        const m = String(e.studentName).match(/END OF WEEK (\d+)/);
+        if (m) { const n = parseInt(m[1], 10); if (!isNaN(n)) lastCutoffWeek = Math.max(lastCutoffWeek, n); }
+      }
+    });
+    state.currentWeek = lastCutoffWeek + 1;
+    // Scalability/caching fix: cache the fetched dataset locally so a reload
+    // doesn't need to wait on the network round trip again this session.
+    localStorage.setItem('hpt_cachedEntries', JSON.stringify({ cachedAt: Date.now(), entries: state.entries, currentWeek: state.currentWeek, nextEntryId: state.nextEntryId }));
+    renderWeekLabels(); renderRecords(); renderStats();
+  } catch (e) {
+    // Sync-failure fix: fall back to last-known-good cache instead of an empty blank state.
+    const cached = localStorage.getItem('hpt_cachedEntries');
+    if (cached) {
+      try {
+        const parsed = JSON.parse(cached);
+        state.entries = parsed.entries || [];
+        state.currentWeek = parsed.currentWeek || 1;
+        state.nextEntryId = parsed.nextEntryId || 1;
+        renderWeekLabels(); renderRecords(); renderStats();
+        setStatus(copyStatus, "Spreadsheet unreachable — loaded your last cached data instead.", "warning");
+      } catch (e2) { /* keep in-memory state */ }
+    }
+  }
+}
+async function syncStudentsOnAppOpen() {
+  if (!runtimeScriptUrl) {
+    state.studentSourceLabel = "built-in starter list (no spreadsheet connected)";
+    renderStudentChecklist();
+    return;
+  }
+  setStatus(studentImportStatus, "Loading students from spreadsheet...", "");
+  try {
+    const result = await callGoogleScript({ action: "getStudents" });
+    const students = Array.isArray(result.students) ? normalizeStudentNames(result.students) : [];
+    if (students.length) {
+      state.students = students;
+      state.selectedStudents.clear();
+      state.studentSourceLabel = "spreadsheet-backed list (auto-synced on open)";
+      renderStudentChecklist();
+      setStatus(studentImportStatus, `${students.length} students loaded from spreadsheet.`, "success");
+    } else {
+      state.studentSourceLabel = "built-in starter list (spreadsheet returned empty list)";
+      renderStudentChecklist();
+      setStatus(studentImportStatus, "Spreadsheet connected but no students found. Use Import to add them.", "warning");
+    }
+  } catch (e) {
+    state.studentSourceLabel = "built-in starter list (spreadsheet unreachable)";
+    renderStudentChecklist();
+    setStatus(studentImportStatus, "Could not reach the spreadsheet. Using built-in student list.", "warning");
+  }
+}
+
+// --- Render helpers ---
+function renderWeekLabels() {
+  const label = `Week ${state.currentWeek}`;
+  headerWeekBadge.textContent = `Current cutoff period: ${label}`;
+  tab1WeekLabel.textContent = label;
+  tab2WeekLabel.textContent = label;
+}
+function renderRecords() {
+  if (!state.entries.length) {
+    recordArea.innerHTML = `<div class="empty-state">No entries yet. Use Tab 1 to add your first house point entry.</div>`;
+    return;
+  }
+  const displayEntries = [...state.entries].reverse();
+  const rows = displayEntries.map(e => e.kind === "cutoff"
+    ? `<tr class="divider-row"><td colspan="6">${escapeHtml(e.cutoffPeriod)} ended</td></tr>`
+    : `<tr><td class="mono">${escapeHtml(String(e.entryId))}</td><td>${escapeHtml(e.date)}</td><td>${escapeHtml(e.cutoffPeriod)}</td><td>${escapeHtml(e.studentName)}</td><td>${escapeHtml(e.attribute)}</td><td>${escapeHtml(e.notes)}</td></tr>`
+  ).join('');
+  recordArea.innerHTML = `<div class="table-wrap"><table class="record-table"><thead><tr><th>Entry ID</th><th>Date</th><th>Cutoff Period</th><th>Student Name</th><th>Learner Profile Attribute</th><th>Teacher Notes</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function renderStats() {
+  const actual = state.entries.filter(e => e.kind === "entry");
+  if (!actual.length) {
+    statsArea.innerHTML = `<div class="empty-state">No entries yet. Rankings appear after your first saved entry.</div>`;
+    return;
+  }
+  const wk = `Week ${state.currentWeek}`;
+  const studentTotals = state.students.map(name => {
+    const all = actual.filter(e => e.studentName === name);
+    return { name, thisWeek: all.filter(e => e.cutoffPeriod === wk).length, allTime: all.length, entries: all };
+  });
+  const sorted = [...studentTotals].sort((a, b) => compareStudentRows(a, b, state.studentSort));
+
+  const attrTotals = LEARNER_PROFILE_ATTRIBUTES.map(attr => {
+    const all = actual.filter(e => e.attribute === attr);
+    return { attribute: attr, thisWeek: all.filter(e => e.cutoffPeriod === wk).length, allTime: all.length, entries: all };
+  });
+  const attrSorted = [...attrTotals].sort((a, b) => compareAttrRows(a, b, state.attrSort));
+
+  const sortKey = state.studentSort.column;
+  const sortDir = state.studentSort.direction === "asc" ? "▲" : "▼";
+  const attrSortKey = state.attrSort.column;
+  const attrSortDir = state.attrSort.direction === "asc" ? "▲" : "▼";
+
+  const studentFlags = computeRankFlags(sorted, 'allTime');
+  const attrFlags = computeRankFlags(attrSorted, 'allTime');
+
+  statsArea.innerHTML = `<div class="stats-grid">
+    <div class="stats-card">
+      <h3>Ranking: House Points by Student</h3>
+      <table class="rank-table" id="studentRankingTable">
+        <thead><tr>
+          <th data-sort-key="rank">#</th>
+          <th data-sort-key="name" ${sortKey === 'name' ? `data-sort-active="${sortDir}"` : ''}>Student</th>
+          <th data-sort-key="thisWeek" ${sortKey === 'thisWeek' ? `data-sort-active="${sortDir}"` : ''}>This Week</th>
+          <th data-sort-key="allTime" ${sortKey === 'allTime' ? `data-sort-active="${sortDir}"` : ''}>All Time</th>
+        </tr></thead>
+        <tbody>${sorted.map((row, i) => {
+          const flag = studentFlags.get(row);
+          const rowClass = flag === 'top' ? 'rank-top-row' : flag === 'bottom' ? 'rank-bottom-row' : '';
+          const badge = flag === 'top' ? '<span class="rank-badge top">TOP</span>' : flag === 'bottom' ? '<span class="rank-badge bottom">LOW</span>' : '';
+          const details = row.entries.map(e => {
+            const fd = formatDetailDate(e.timestamp || e.date);
+            return `<tr class="student-detail-row" data-student="${escapeHtml(row.name)}"><td></td><td colspan="3"><div><strong>${escapeHtml(fd)}</strong> — ${escapeHtml(e.attribute)}${e.notes ? ': ' + escapeHtml(e.notes) : ''}</div></td></tr>`;
+          }).join('');
+          return `<tr class="student-main-row ${rowClass}" data-student="${escapeHtml(row.name)}" style="cursor:pointer" title="Click to expand entries"><td class="mono">${i+1}</td><td>${escapeHtml(row.name)}${badge}</td><td class="mono">${row.thisWeek}</td><td class="mono">${row.allTime}</td></tr>${details}`;
+        }).join('')}</tbody>
+      </table>
+      <div class="hint">Click a column header to sort. Click a student row to expand their entry history.</div>
+    </div>
+    <div class="stats-card">
+      <h3>Ranking: Most Used Learner Profile Attributes</h3>
+      <table class="rank-table" id="attrRankingTable">
+        <thead><tr>
+          <th data-sort-key="rank">#</th>
+          <th data-sort-key="attribute" ${attrSortKey === 'attribute' ? `data-sort-active="${attrSortDir}"` : ''}>Attribute</th>
+          <th data-sort-key="thisWeek" ${attrSortKey === 'thisWeek' ? `data-sort-active="${attrSortDir}"` : ''}>This Week</th>
+          <th data-sort-key="allTime" ${attrSortKey === 'allTime' ? `data-sort-active="${attrSortDir}"` : ''}>All Time</th>
+        </tr></thead>
+        <tbody>${attrSorted.map((row, i) => {
+          const flag = attrFlags.get(row);
+          const rowClass = flag === 'top' ? 'rank-top-row' : flag === 'bottom' ? 'rank-bottom-row' : '';
+          const badge = flag === 'top' ? '<span class="rank-badge top">TOP</span>' : flag === 'bottom' ? '<span class="rank-badge bottom">LOW</span>' : '';
+          const counts = {};
+          row.entries.forEach(e => { counts[e.studentName] = (counts[e.studentName] || 0) + 1; });
+          const studentRows = Object.entries(counts)
+            .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+            .map(([name, count]) => `<div>${escapeHtml(name)}${count > 1 ? ` (x${count})` : ''}</div>`)
+            .join('');
+          const details = `<tr class="attr-detail-row" data-attribute="${escapeHtml(row.attribute)}"><td></td><td colspan="3">${studentRows || '<div class="hint">No entries yet.</div>'}</td></tr>`;
+          return `<tr class="attr-main-row ${rowClass}" data-attribute="${escapeHtml(row.attribute)}" style="cursor:pointer" title="Click to see students"><td class="mono">${i+1}</td><td>${escapeHtml(row.attribute)}${badge}</td><td class="mono">${row.thisWeek}</td><td class="mono">${row.allTime}</td></tr>${details}`;
+        }).join('')}</tbody>
+      </table>
+      <div class="hint">Click a column header to sort. Click an attribute row to see which students earned it and how many times.</div>
+    </div>
+  </div>`;
+
+  document.querySelectorAll('.student-detail-row').forEach(r => r.style.display = 'none');
+  document.querySelectorAll('.student-main-row').forEach(r => {
+    r.addEventListener('click', () => {
+      const name = r.getAttribute('data-student');
+      const rows = document.querySelectorAll(`.student-detail-row[data-student="${CSS.escape(name)}"]`);
+      const anyVisible = Array.from(rows).some(x => x.style.display !== 'none');
+      rows.forEach(x => x.style.display = anyVisible ? 'none' : '');
+    });
+  });
+  document.querySelectorAll('#studentRankingTable thead th[data-sort-key]').forEach(th => {
+    th.style.cursor = 'pointer';
+    th.addEventListener('click', () => {
+      const key = th.getAttribute('data-sort-key');
+      const dir = state.studentSort.column === key && state.studentSort.direction === "desc" ? "asc" : "desc";
+      state.studentSort = { column: key, direction: dir };
+      renderStats();
+    });
+  });
+
+  document.querySelectorAll('.attr-detail-row').forEach(r => r.style.display = 'none');
+  document.querySelectorAll('.attr-main-row').forEach(r => {
+    r.addEventListener('click', () => {
+      const attr = r.getAttribute('data-attribute');
+      const rows = document.querySelectorAll(`.attr-detail-row[data-attribute="${CSS.escape(attr)}"]`);
+      const anyVisible = Array.from(rows).some(x => x.style.display !== 'none');
+      rows.forEach(x => x.style.display = anyVisible ? 'none' : '');
+    });
+  });
+  document.querySelectorAll('#attrRankingTable thead th[data-sort-key]').forEach(th => {
+    th.style.cursor = 'pointer';
+    th.addEventListener('click', () => {
+      const key = th.getAttribute('data-sort-key');
+      const dir = state.attrSort.column === key && state.attrSort.direction === "desc" ? "asc" : "desc";
+      state.attrSort = { column: key, direction: dir };
+      renderStats();
+    });
+  });
+}
+
+// --- Utilities ---
+function compareStudentRows(a, b, sort) {
+  const d = sort.direction === "asc" ? 1 : -1;
+  switch (sort.column) {
+    case "name": return d * a.name.localeCompare(b.name);
+    case "thisWeek": return d * (a.thisWeek - b.thisWeek) || a.name.localeCompare(b.name);
+    case "allTime": return d * (a.allTime - b.allTime) || (a.thisWeek - b.thisWeek) || a.name.localeCompare(b.name);
+    default: return 0;
+  }
+}
+function computeRankFlags(rows, key) {
+  const values = [...new Set(rows.map(r => r[key]))];
+  const desc = [...values].sort((a, b) => b - a);
+  const asc = [...values].sort((a, b) => a - b);
+  const topValues = new Set(desc.slice(0, 3));
+  const bottomValues = new Set(asc.slice(0, 3));
+  const flags = new Map();
+  rows.forEach(r => {
+    const v = r[key];
+    if (topValues.has(v)) flags.set(r, 'top');
+    else if (bottomValues.has(v)) flags.set(r, 'bottom');
+  });
+  return flags;
+}
+
+function compareAttrRows(a, b, sort) {
+  const d = sort.direction === "asc" ? 1 : -1;
+  switch (sort.column) {
+    case "attribute": return d * a.attribute.localeCompare(b.attribute);
+    case "thisWeek": return d * (a.thisWeek - b.thisWeek) || (b.allTime - a.allTime) || a.attribute.localeCompare(b.attribute);
+    case "allTime": return d * (a.allTime - b.allTime) || (b.thisWeek - a.thisWeek) || a.attribute.localeCompare(b.attribute);
+    default: return 0;
+  }
+}
+function formatDetailDate(raw) {
+  if (!raw) return "";
+  try {
+    const d = new Date(raw);
+    if (!isNaN(d.getTime())) return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getFullYear()).slice(-2)}`;
+  } catch (e) {}
+  return String(raw);
+}
+function parseStudentImport(raw) { return normalizeStudentNames(raw.split(/\r?\n/)); }
+function normalizeStudentNames(list) {
+  const seen = new Set();
+  return list.map(n => String(n).trim()).filter(Boolean).filter(n => {
+    const k = n.toLowerCase();
+    if (seen.has(k)) return false;
+    seen.add(k); return true;
+  }).sort((a, b) => a.localeCompare(b));
+}
+
+// --- Sync-failure fix: pushEntries now queues on failure instead of just warning ---
+async function pushEntriesToGoogleSheet(rows) {
+  if (!runtimeScriptUrl) return;
+  try {
+    await callGoogleScript({ action: "appendEntries", rows });
+  } catch (e) {
+    queuePendingSync({ type: "appendEntries", payload: { action: "appendEntries", rows } });
+    setStatus(copyStatus, "Saved in app, but the spreadsheet could not be reached. Will retry automatically.", "warning");
+    updatePendingSyncBanner();
+  }
+}
+async function callGoogleScript(payload) {
+  const response = await fetch(runtimeScriptUrl, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+  const text = await response.text();
+  let data;
+  try { data = text ? JSON.parse(text) : {}; } catch (e) { data = {}; }
+  if (!response.ok) throw new Error("Request failed");
+  if (data && data.ok === false) throw new Error(data.error || "Request failed");
+  return data;
+}
+function updateSheetLink() {
+  sheetLink.href = SPREADSHEET_URL;
+}
+function formatDate(date) { return new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(date); }
+function normalizeDisplayDate(raw) {
+  if (!raw) return "";
+  const d = new Date(raw);
+  if (!isNaN(d.getTime()) && /^\d{4}-\d{2}-\d{2}T/.test(String(raw))) return formatDate(d);
+  return String(raw);
+}
+function setStatus(el, msg, tone) { el.textContent = msg; el.className = "status-line" + (tone ? " " + tone : ""); }
+function clearStatusMessages() { setStatus(saveStatus, "", ""); setStatus(copyStatus, "", ""); }
+function escapeHtml(v) {
+  return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+initialize();
+</script>
+</body>
+</html>
