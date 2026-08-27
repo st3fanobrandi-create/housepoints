@@ -30,7 +30,7 @@ th, td { text-align:left; vertical-align: top; }
   background: linear-gradient(90deg, #ffcd00 0%, #115397 33%, #ed1d06 66%, #009200 100%); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); color:#fff; }
 .title-block h1 { margin:0 0 var(--space-1); font-size: var(--text-xl); line-height:1.15; color:#fff; }
 .title-block p { margin:0; font-size: var(--text-sm); color:#f6f6f6; max-width:70ch; }
-.week-badge { display:inline-flex; align-items:center; gap: var(--space-2); padding:0.625rem 0.875rem; border-radius:999px; background:#ffcd00; border:0; color:#1b1b1b; font-weight:700; white-space:nowrap; }
+.cycle-badge { display:inline-flex; align-items:center; gap: var(--space-2); padding:0.625rem 0.875rem; border-radius:999px; background:#ffcd00; border:0; color:#1b1b1b; font-weight:700; white-space:nowrap; }
 .tabs { display:flex; gap: var(--space-2); margin-bottom: var(--space-4); flex-wrap:wrap; }
 .tab-button { border:1px solid var(--color-border); background:var(--color-surface); color:var(--color-text); padding:0.75rem 1rem; border-radius: var(--radius-md); font-weight:700; }
 .tab-button[aria-selected="true"] { background: var(--color-primary); color:#fff; border-color: var(--color-primary); box-shadow:0 0 0 2px rgba(17,83,151,0.2); }
@@ -49,9 +49,10 @@ th, td { text-align:left; vertical-align: top; }
 .selected-summary { font-size: var(--text-sm); font-weight:700; }
 .toolbar-actions, .actions-row { display:flex; gap: var(--space-2); flex-wrap:wrap; align-items:center; }
 .small-button, .button, .link-button { border-radius: var(--radius-md); border:1px solid var(--color-border); background:#fff; color:var(--color-text); padding:0.65rem 0.9rem; font-size: var(--text-sm); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap: var(--space-2); }
+.small-button:disabled { opacity:0.5; cursor:not-allowed; }
 .button.primary { background: var(--color-primary); color:#fff; border-color: var(--color-primary); }
 .button.primary:hover { background: var(--color-primary-hover); }
-.button.warning { background: var(--color-warning); border-color: var(--color-warning); color:#fff; }
+.button.warning, .small-button.warning { background: var(--color-warning); border-color: var(--color-warning); color:#fff; }
 .student-list { max-height:460px; overflow:auto; padding: var(--space-2); display:grid; grid-template-columns:1fr 1fr; gap: var(--space-2); content-visibility:auto; }
 .student-option { display:flex; align-items:center; gap: var(--space-2); padding:0.7rem 0.75rem; border:1px solid var(--color-border); border-radius: var(--radius-sm); background:#fff; min-height:44px; }
 .student-option.selected { background: rgba(0,146,0,0.1); border-color:#009200; }
@@ -93,10 +94,10 @@ th[data-sort-active]::after { content: attr(data-sort-active); margin-left:0.4em
 .loading-msg { color: var(--color-text-muted); font-size: var(--text-sm); font-weight:700; }
 .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(28,25,19,0.55); z-index:100; align-items:center; justify-content:center; padding: var(--space-4); }
 .modal-backdrop.visible { display:flex; }
-.modal-box { background: var(--color-surface); border:1px solid var(--color-border); border-radius: var(--radius-lg); max-width:540px; width:100%; padding: var(--space-6); box-shadow:0 12px 32px rgba(28,25,19,0.18); }
+.modal-box { background: var(--color-surface); border:1px solid var(--color-border); border-radius: var(--radius-lg); max-width:560px; width:100%; padding: var(--space-6); box-shadow:0 12px 32px rgba(28,25,19,0.18); max-height:85vh; overflow:auto; }
 .modal-box h3 { margin:0 0 var(--space-3); font-size: var(--text-base); }
 .modal-box pre { background: var(--color-surface-2); border:1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-3); font-size: var(--text-xs); white-space:pre-wrap; word-break:break-word; max-height:320px; overflow:auto; margin-bottom: var(--space-4); }
-.modal-footer { display:flex; gap: var(--space-2); justify-content:flex-end; flex-wrap:wrap; }
+.modal-footer { display:flex; gap: var(--space-2); justify-content:flex-end; flex-wrap:wrap; margin-top: var(--space-4); }
 .undo-toast { display:none; position:fixed; bottom: var(--space-6); left:50%; transform:translateX(-50%); background: var(--color-primary); color:#fff; padding:0.75rem 1.25rem; border-radius:999px; font-size: var(--text-sm); font-weight:700; z-index:150; gap: var(--space-3); align-items:center; box-shadow:0 4px 12px rgba(28,25,19,0.18); white-space:nowrap; }
 .undo-toast.visible { display:flex; }
 .undo-toast button { background:#fff; color: var(--color-primary); border:0; border-radius:999px; padding:0.3rem 0.75rem; font-size: var(--text-sm); font-weight:700; cursor:pointer; }
@@ -125,6 +126,11 @@ th[data-sort-active]::after { content: attr(data-sort-active); margin-left:0.4em
 .custom-select-option.used .swatch { background:#437a22; }
 .custom-select-option .check { margin-left:auto; opacity:0; }
 .custom-select-option.active .check { opacity:1; }
+.duplicate-row { border:1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3); margin-bottom: var(--space-3); background: var(--color-surface-2); }
+.duplicate-row-header { font-weight:700; margin-bottom: var(--space-1); }
+.duplicate-row-existing { font-size: var(--text-sm); color: var(--color-text-muted); margin-bottom: var(--space-2); }
+.duplicate-row-actions { display:flex; gap: var(--space-2); flex-wrap:wrap; }
+.duplicate-row-resolved { font-weight:700; }
 @media (max-width: 980px) { .form-grid, .stats-grid { grid-template-columns:1fr; } .student-list { grid-template-columns:1fr; } }
 </style>
 </head>
@@ -137,7 +143,7 @@ th[data-sort-active]::after { content: attr(data-sort-active); margin-left:0.4em
 
 <div class="modal-backdrop" id="promptModal" role="dialog" aria-modal="true" aria-labelledby="promptModalTitle">
   <div class="modal-box">
-    <h3 id="promptModalTitle">Prompt Block Preview <span id="promptModalWeek"></span></h3>
+    <h3 id="promptModalTitle">Prompt Block Preview <span id="promptModalCycle"></span></h3>
     <pre id="promptPreviewContent"></pre>
     <div class="modal-footer">
       <button class="small-button" id="promptModalClose">Cancel</button>
@@ -146,8 +152,20 @@ th[data-sort-active]::after { content: attr(data-sort-active); margin-left:0.4em
   </div>
 </div>
 
+<div class="modal-backdrop" id="duplicateModal" role="dialog" aria-modal="true" aria-labelledby="duplicateModalTitle">
+  <div class="modal-box">
+    <h3 id="duplicateModalTitle">Some students already have a point this cycle</h3>
+    <p class="hint">Decide for each student below whether to keep their original point or replace it with the new one you just selected. This can't be undone once confirmed.</p>
+    <div id="duplicateModalList"></div>
+    <div class="modal-footer">
+      <button class="small-button" id="duplicateModalCancel">Cancel Save</button>
+      <button class="button primary" id="duplicateModalConfirm" disabled>Confirm &amp; Save</button>
+    </div>
+  </div>
+</div>
+
 <div class="undo-toast" id="undoToast" role="status">
-  <span id="undoToastMsg">Week closed.</span>
+  <span id="undoToastMsg">Cycle closed.</span>
   <button id="undoToastBtn">Undo</button>
 </div>
 
@@ -155,9 +173,9 @@ th[data-sort-active]::after { content: attr(data-sort-active); margin-left:0.4em
   <header class="app-header">
     <div class="title-block">
       <h1>House Points Tracker</h1>
-      <p>Desktop-first tool for fast daily house point entry, automatic spreadsheet student sync on open, clear weekly cutoffs, and live rankings.</p>
+      <p>Desktop-first tool for fast daily house point entry, automatic spreadsheet student sync on open, clear cycle cutoffs, and live rankings.</p>
     </div>
-    <div class="week-badge" id="headerWeekBadge">Current cutoff period: Week 1</div>
+    <div class="cycle-badge" id="headerCycleBadge">Current cutoff period: Cycle 1</div>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="House Points Tracker tabs">
@@ -169,7 +187,7 @@ th[data-sort-active]::after { content: attr(data-sort-active); margin-left:0.4em
   <main>
     <section class="tab-panel active" id="tab1" role="tabpanel" aria-labelledby="tabButton1">
       <div class="panel-topline">
-        <div><h2>Add House Points</h2><p>Current cutoff period: <strong id="tab1WeekLabel">Week 1</strong></p></div>
+        <div><h2>Add House Points</h2><p>Current cutoff period: <strong id="tab1CycleLabel">Cycle 1</strong></p></div>
       </div>
       <div class="form-grid">
         <div class="stack">
@@ -209,7 +227,7 @@ th[data-sort-active]::after { content: attr(data-sort-active); margin-left:0.4em
               <button type="button" class="custom-select-trigger" id="attributeSelectTrigger" aria-haspopup="listbox" aria-expanded="false"></button>
               <div class="custom-select-panel" id="attributeSelectPanel" role="listbox" aria-labelledby="attributeSelectLabel"></div>
             </div>
-            <div class="hint">🔴 Red = not yet assigned to anyone this week. 🟢 Green = already used this week. Resets every new week.</div>
+            <div class="hint">🔴 Red = not yet assigned to anyone this cycle. 🟢 Green = already used this cycle. Resets every new cycle.</div>
           </div>
           <div class="field-card">
             <label class="field-label" for="teacherNotes">Reason / Teacher Notes</label>
@@ -219,6 +237,7 @@ th[data-sort-active]::after { content: attr(data-sort-active); margin-left:0.4em
           <div class="field-card">
             <div class="actions-row"><button type="button" class="button primary" id="saveEntryButton">Save Entry</button></div>
             <div class="status-line" id="saveStatus" aria-live="polite"></div>
+            <div class="hint">If a selected student already has a point this cycle, you'll be asked whether to keep it or replace it before anything saves.</div>
           </div>
         </div>
       </div>
@@ -226,11 +245,11 @@ th[data-sort-active]::after { content: attr(data-sort-active); margin-left:0.4em
 
     <section class="tab-panel" id="tab2" role="tabpanel" aria-labelledby="tabButton2">
       <div class="panel-topline">
-        <div><h2>Record &amp; Export</h2><p>Current cutoff period: <strong id="tab2WeekLabel">Week 1</strong></p></div>
+        <div><h2>Record &amp; Export</h2><p>Current cutoff period: <strong id="tab2CycleLabel">Cycle 1</strong></p></div>
         <div class="actions-row">
-          <button type="button" class="button" id="copyPromptButton">Copy Prompt Block for Current Week</button>
+          <button type="button" class="button" id="copyPromptButton">Copy Prompt Block for Current Cycle</button>
           <button type="button" class="button warning" id="cutoffButton">Cut Off</button>
-          <button type="button" class="small-button" id="restartWeekButton" title="Reset the week counter back to Week 1 without deleting entries">Restart Week Count</button>
+          <button type="button" class="small-button" id="restartCycleButton" title="Reset the cycle counter back to Cycle 1 without deleting entries">Restart Cycle Count</button>
           <a class="link-button" id="sheetLink" href="https://docs.google.com/spreadsheets/d/1fkC7_SA6vWDII5TqN9TuLnrj1k0lJ6g4jaRQAVioju4/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer">Open Spreadsheet</a>
         </div>
       </div>
@@ -270,7 +289,7 @@ th[data-sort-active]::after { content: attr(data-sort-active); margin-left:0.4em
 
     <section class="tab-panel" id="tab3" role="tabpanel" aria-labelledby="tabButton3">
       <div class="panel-topline">
-        <div><h2>Stats &amp; Rankings</h2><p>Live rankings update every time you save an entry or cut off a week.</p></div>
+        <div><h2>Stats &amp; Rankings</h2><p>Live rankings update every time you save an entry or cut off a cycle.</p></div>
       </div>
       <div id="statsArea"></div>
     </section>
@@ -285,7 +304,7 @@ let runtimeScriptUrl = localStorage.getItem('hpt_scriptUrl') || "https://script.
 const SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1fkC7_SA6vWDII5TqN9TuLnrj1k0lJ6g4jaRQAVioju4/edit?gid=0#gid=0";
 
 const state = {
-  currentWeek: 1,
+  currentCycle: 1,
   nextEntryId: 1,
   entries: [],
   selectedStudents: new Set(),
@@ -298,6 +317,8 @@ const state = {
   pendingSync: JSON.parse(localStorage.getItem('hpt_pendingSync') || '[]'),
   selectedAttribute: LEARNER_PROFILE_ATTRIBUTES[0]
 };
+
+let pendingSaveDraft = null; // { attribute, notes, cyclePeriod, selected, decisions }
 
 const tabButtons = Array.from(document.querySelectorAll('.tab-button'));
 const tabPanels = Array.from(document.querySelectorAll('.tab-panel'));
@@ -315,15 +336,19 @@ const studentImportBox = document.getElementById('studentImportBox');
 const studentSourceNote = document.getElementById('studentSourceNote');
 const recordArea = document.getElementById('recordArea');
 const statsArea = document.getElementById('statsArea');
-const headerWeekBadge = document.getElementById('headerWeekBadge');
-const tab1WeekLabel = document.getElementById('tab1WeekLabel');
-const tab2WeekLabel = document.getElementById('tab2WeekLabel');
+const headerCycleBadge = document.getElementById('headerCycleBadge');
+const tab1CycleLabel = document.getElementById('tab1CycleLabel');
+const tab2CycleLabel = document.getElementById('tab2CycleLabel');
 const sheetLink = document.getElementById('sheetLink');
 const loadingOverlay = document.getElementById('loadingOverlay');
 const loadingMsg = document.getElementById('loadingMsg');
 const promptModal = document.getElementById('promptModal');
-const promptModalWeek = document.getElementById('promptModalWeek');
+const promptModalCycle = document.getElementById('promptModalCycle');
 const promptPreviewContent = document.getElementById('promptPreviewContent');
+const duplicateModal = document.getElementById('duplicateModal');
+const duplicateModalList = document.getElementById('duplicateModalList');
+const duplicateModalCancel = document.getElementById('duplicateModalCancel');
+const duplicateModalConfirm = document.getElementById('duplicateModalConfirm');
 const undoToast = document.getElementById('undoToast');
 const undoToastMsg = document.getElementById('undoToastMsg');
 const undoToastBtn = document.getElementById('undoToastBtn');
@@ -340,7 +365,7 @@ const retrySyncBtn = document.getElementById('retrySyncBtn');
 
 async function initialize() {
   renderAttributeOptions();
-  renderWeekLabels();
+  renderCycleLabels();
   renderRecords();
   renderStats();
   wireEvents();
@@ -370,13 +395,23 @@ function wireEvents() {
   document.getElementById('clearSelectionButton').addEventListener('click', clearSelection);
   document.getElementById('saveEntryButton').addEventListener('click', saveEntry);
   document.getElementById('copyPromptButton').addEventListener('click', openPromptPreview);
-  document.getElementById('cutoffButton').addEventListener('click', cutOffWeek);
-  document.getElementById('restartWeekButton').addEventListener('click', restartWeekCount);
+  document.getElementById('cutoffButton').addEventListener('click', cutOffCycle);
+  document.getElementById('restartCycleButton').addEventListener('click', restartCycleCount);
   document.getElementById('importStudentsButton').addEventListener('click', importStudentsToSpreadsheet);
 
   document.getElementById('promptModalClose').addEventListener('click', () => promptModal.classList.remove('visible'));
   document.getElementById('promptModalCopy').addEventListener('click', copyFromModal);
   promptModal.addEventListener('click', (e) => { if (e.target === promptModal) promptModal.classList.remove('visible'); });
+
+  duplicateModalCancel.addEventListener('click', () => {
+    duplicateModal.classList.remove('visible');
+    pendingSaveDraft = null;
+    setStatus(saveStatus, "Save cancelled. No changes were made.", "warning");
+  });
+  duplicateModalConfirm.addEventListener('click', async () => {
+    duplicateModal.classList.remove('visible');
+    await finalizeSaveEntry();
+  });
 
   undoToastBtn.addEventListener('click', undoCutoff);
 
@@ -412,16 +447,16 @@ function switchTab(tabId) {
 // --- Custom attribute dropdown (native <select> options can't be reliably colored
 // cross-browser/OS, so this is a fully custom-rendered dropdown instead). ---
 function renderAttributeOptions() {
-  const wk = `Week ${state.currentWeek}`;
-  const usedThisWeek = new Set(
-    state.entries.filter(e => e.kind === "entry" && e.cutoffPeriod === wk).map(e => e.attribute)
+  const cyclePeriod = `Cycle ${state.currentCycle}`;
+  const usedThisCycle = new Set(
+    state.entries.filter(e => e.kind === "entry" && e.cutoffPeriod === cyclePeriod).map(e => e.attribute)
   );
   if (!LEARNER_PROFILE_ATTRIBUTES.includes(state.selectedAttribute)) {
     state.selectedAttribute = LEARNER_PROFILE_ATTRIBUTES[0];
   }
 
   attributeSelectPanel.innerHTML = LEARNER_PROFILE_ATTRIBUTES.map(attr => {
-    const used = usedThisWeek.has(attr);
+    const used = usedThisCycle.has(attr);
     const cls = used ? 'used' : 'unused';
     const active = attr === state.selectedAttribute ? 'active' : '';
     return `<div class="custom-select-option ${cls} ${active}" data-attribute="${escapeHtml(attr)}" role="option" aria-selected="${attr === state.selectedAttribute}">
@@ -440,7 +475,7 @@ function renderAttributeOptions() {
     });
   });
 
-  const selUsed = usedThisWeek.has(state.selectedAttribute);
+  const selUsed = usedThisCycle.has(state.selectedAttribute);
   attributeSelectTrigger.innerHTML = `<span><span class="swatch" style="background:${selUsed ? '#437a22' : '#ed1d06'};"></span>${escapeHtml(state.selectedAttribute)}</span>`;
 }
 
@@ -494,6 +529,7 @@ function sanitizeForSheet(value) {
   return v;
 }
 
+// --- Save entry, with duplicate-per-cycle detection ---
 async function saveEntry() {
   clearStatusMessages();
   if (!state.selectedStudents.size) {
@@ -502,39 +538,125 @@ async function saveEntry() {
   }
   const attribute = sanitizeForSheet(state.selectedAttribute);
   const notes = sanitizeForSheet(teacherNotes.value.trim());
+  const cyclePeriod = `Cycle ${state.currentCycle}`;
+  const selected = Array.from(state.selectedStudents);
+
+  const conflictNames = selected.filter(name =>
+    state.entries.some(e => e.kind === "entry" && e.cutoffPeriod === cyclePeriod && e.studentName === name)
+  );
+
+  pendingSaveDraft = { attribute, notes, cyclePeriod, selected, decisions: {} };
+
+  if (conflictNames.length) {
+    openDuplicateModal(conflictNames);
+  } else {
+    await finalizeSaveEntry();
+  }
+}
+
+function openDuplicateModal(conflictNames) {
+  duplicateModalList.innerHTML = conflictNames.map(name => {
+    const existing = state.entries.find(e => e.kind === "entry" && e.cutoffPeriod === pendingSaveDraft.cyclePeriod && e.studentName === name);
+    return `<div class="duplicate-row" data-student="${escapeHtml(name)}">
+      <div class="duplicate-row-header">${escapeHtml(name)} already has a point this cycle</div>
+      <div class="duplicate-row-existing">Originally awarded for: <strong>${escapeHtml(existing ? existing.attribute : '')}</strong>${existing && existing.notes ? ' — ' + escapeHtml(existing.notes) : ''}</div>
+      <div class="duplicate-row-actions">
+        <button type="button" class="small-button" data-decision="keep">Keep Original</button>
+        <button type="button" class="small-button warning" data-decision="replace">Replace with New Entry</button>
+      </div>
+      <div class="duplicate-row-resolved" style="display:none;"></div>
+    </div>`;
+  }).join('');
+
+  duplicateModalList.querySelectorAll('.duplicate-row').forEach(row => {
+    const name = row.getAttribute('data-student');
+    row.querySelectorAll('button[data-decision]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const decision = btn.getAttribute('data-decision');
+        pendingSaveDraft.decisions[name] = decision;
+        row.querySelector('.duplicate-row-actions').style.display = 'none';
+        const resolvedEl = row.querySelector('.duplicate-row-resolved');
+        resolvedEl.style.display = 'block';
+        resolvedEl.textContent = decision === 'keep' ? '✓ Will keep the original point.' : '✓ Will replace with the new point and note.';
+        updateDuplicateModalConfirmState(conflictNames);
+      });
+    });
+  });
+
+  updateDuplicateModalConfirmState(conflictNames);
+  duplicateModal.classList.add('visible');
+}
+
+function updateDuplicateModalConfirmState(conflictNames) {
+  const allDecided = conflictNames.every(name => pendingSaveDraft && pendingSaveDraft.decisions[name]);
+  duplicateModalConfirm.disabled = !allDecided;
+}
+
+async function finalizeSaveEntry() {
+  if (!pendingSaveDraft) return;
+  const { attribute, notes, cyclePeriod, selected, decisions } = pendingSaveDraft;
   const now = new Date();
   const date = formatDate(now);
   const timestamp = now.toISOString();
-  const period = `Week ${state.currentWeek}`;
 
-  const newRows = Array.from(state.selectedStudents).map(studentName => ({
-    kind: "entry",
-    entryId: state.nextEntryId++,
-    date, timestamp,
-    cutoffPeriod: period,
-    studentName: sanitizeForSheet(studentName),
-    attribute,
-    notes,
-    cutoffMarker: ""
-  }));
+  const newRows = [];
+  const replaceRows = [];
 
-  state.entries.push(...newRows);
+  selected.forEach(studentName => {
+    const decision = decisions[studentName];
+    if (decision === "keep") {
+      return; // leave the existing entry untouched
+    }
+    if (decision === "replace") {
+      const idx = state.entries.findIndex(e => e.kind === "entry" && e.cutoffPeriod === cyclePeriod && e.studentName === studentName);
+      if (idx !== -1) {
+        const updated = { ...state.entries[idx], date, timestamp, attribute, notes };
+        state.entries[idx] = updated;
+        replaceRows.push(updated);
+      }
+      return;
+    }
+    // no conflict for this student, brand new entry
+    const row = {
+      kind: "entry",
+      entryId: state.nextEntryId++,
+      date, timestamp,
+      cutoffPeriod: cyclePeriod,
+      studentName: sanitizeForSheet(studentName),
+      attribute,
+      notes,
+      cutoffMarker: ""
+    };
+    state.entries.push(row);
+    newRows.push(row);
+  });
+
   renderAttributeOptions();
   renderRecords(); renderStats();
-  setStatus(saveStatus, `Saved ${newRows.length} entr${newRows.length === 1 ? 'y' : 'ies'} for ${period}.`, "success");
+
+  const totalSaved = newRows.length + replaceRows.length;
+  const totalSkipped = selected.length - totalSaved;
+  let msg = `Saved ${totalSaved} entr${totalSaved === 1 ? 'y' : 'ies'} for ${cyclePeriod}.`;
+  if (totalSkipped > 0) msg += ` ${totalSkipped} kept unchanged.`;
+  setStatus(saveStatus, msg, "success");
   teacherNotes.value = "";
 
-  await pushEntriesToGoogleSheet(newRows);
+  if (newRows.length) await pushEntriesToGoogleSheet(newRows);
+  for (const row of replaceRows) {
+    await pushReplaceEntryToGoogleSheet(row);
+  }
+
+  pendingSaveDraft = null;
   updatePersistenceWarning();
   updatePendingSyncBanner();
 }
 
-async function cutOffWeek() {
+async function cutOffCycle() {
   clearStatusMessages();
-  if (!window.confirm(`Close Week ${state.currentWeek} and start Week ${state.currentWeek + 1}?`)) return;
-  const currentWeek = state.currentWeek;
+  if (!window.confirm(`Close Cycle ${state.currentCycle} and start Cycle ${state.currentCycle + 1}?`)) return;
+  const currentCycle = state.currentCycle;
 
-  const snapshot = { week: currentWeek, nextId: state.nextEntryId, entries: JSON.parse(JSON.stringify(state.entries)) };
+  const snapshot = { cycle: currentCycle, nextId: state.nextEntryId, entries: JSON.parse(JSON.stringify(state.entries)) };
   state.undoStack.push(snapshot);
 
   const cutoffRow = {
@@ -542,18 +664,18 @@ async function cutOffWeek() {
     entryId: "",
     date: formatDate(new Date()),
     timestamp: new Date().toISOString(),
-    cutoffPeriod: `Week ${currentWeek}`,
-    studentName: `--- END OF WEEK ${currentWeek} ---`,
+    cutoffPeriod: `Cycle ${currentCycle}`,
+    studentName: `--- END OF CYCLE ${currentCycle} ---`,
     attribute: "",
     notes: "",
     cutoffMarker: "CUTOFF_END"
   };
   state.entries.push(cutoffRow);
-  state.currentWeek += 1;
+  state.currentCycle += 1;
   renderAttributeOptions();
-  renderWeekLabels(); renderRecords(); renderStats();
+  renderCycleLabels(); renderRecords(); renderStats();
 
-  undoToastMsg.textContent = `Week ${currentWeek} closed. Now on Week ${state.currentWeek}.`;
+  undoToastMsg.textContent = `Cycle ${currentCycle} closed. Now on Cycle ${state.currentCycle}.`;
   undoToast.classList.add('visible');
   clearTimeout(window.undoTimer);
   window.undoTimer = setTimeout(() => undoToast.classList.remove('visible'), 8000);
@@ -565,24 +687,24 @@ function undoCutoff() {
   const snapshot = state.undoStack.pop();
   if (!snapshot) return;
   state.entries = snapshot.entries;
-  state.currentWeek = snapshot.week;
+  state.currentCycle = snapshot.cycle;
   state.nextEntryId = snapshot.nextId;
   renderAttributeOptions();
-  renderWeekLabels(); renderRecords(); renderStats();
+  renderCycleLabels(); renderRecords(); renderStats();
   undoToast.classList.remove('visible');
-  setStatus(copyStatus, `Undo: Week ${snapshot.week} re-opened. Note: if the cutoff row already reached the spreadsheet, delete its row there manually to stay in sync.`, "success");
+  setStatus(copyStatus, `Undo: Cycle ${snapshot.cycle} re-opened. Note: if the cutoff row already reached the spreadsheet, delete its row there manually to stay in sync.`, "success");
 }
 
-function restartWeekCount() {
+function restartCycleCount() {
   clearStatusMessages();
-  if (!window.confirm("Restart the week counter back to Week 1? Existing entries and their recorded week labels are kept as-is; only new entries will use the new count.")) return;
-  state.currentWeek = 1;
+  if (!window.confirm("Restart the cycle counter back to Cycle 1? Existing entries and their recorded cycle labels are kept as-is; only new entries will use the new count.")) return;
+  state.currentCycle = 1;
   state.undoStack = [];
   const resetAt = new Date().toISOString();
   localStorage.setItem('hpt_weekResetAt', resetAt);
   renderAttributeOptions();
-  renderWeekLabels(); renderRecords(); renderStats();
-  setStatus(copyStatus, "Week count restarted. You are now on Week 1.", "success");
+  renderCycleLabels(); renderRecords(); renderStats();
+  setStatus(copyStatus, "Cycle count restarted. You are now on Cycle 1.", "success");
 }
 
 async function importStudentsToSpreadsheet() {
@@ -674,7 +796,7 @@ function updatePersistenceWarning() {
 function exportJson() {
   const payload = JSON.stringify({
     exportedAt: new Date().toISOString(),
-    currentWeek: state.currentWeek,
+    currentCycle: state.currentCycle,
     nextEntryId: state.nextEntryId,
     students: state.students,
     entries: state.entries
@@ -683,7 +805,7 @@ function exportJson() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `house-points-backup-week${state.currentWeek}-${new Date().toISOString().slice(0,10)}.json`;
+  a.download = `house-points-backup-cycle${state.currentCycle}-${new Date().toISOString().slice(0,10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
   setStatus(dataActionStatus, "JSON backup downloaded.", "success");
@@ -697,7 +819,7 @@ function importJson(e) {
       const data = JSON.parse(ev.target.result);
       if (!Array.isArray(data.entries)) throw new Error("Invalid format");
       state.entries = data.entries;
-      state.currentWeek = typeof data.currentWeek === "number" ? data.currentWeek : 1;
+      state.currentCycle = typeof data.currentCycle === "number" ? data.currentCycle : (typeof data.currentWeek === "number" ? data.currentWeek : 1);
       state.nextEntryId = typeof data.nextEntryId === "number" ? data.nextEntryId
         : Math.max(0, ...data.entries.filter(r => r.kind === "entry").map(r => Number(r.entryId) || 0)) + 1;
       if (Array.isArray(data.students) && data.students.length) {
@@ -705,9 +827,9 @@ function importJson(e) {
         state.studentSourceLabel = "imported JSON backup";
       }
       renderAttributeOptions();
-      renderWeekLabels(); renderRecords(); renderStats(); renderStudentChecklist();
+      renderCycleLabels(); renderRecords(); renderStats(); renderStudentChecklist();
       updatePersistenceWarning();
-      setStatus(dataActionStatus, `Backup loaded: ${data.entries.filter(r=>r.kind==='entry').length} entries, Week ${state.currentWeek}.`, "success");
+      setStatus(dataActionStatus, `Backup loaded: ${data.entries.filter(r=>r.kind==='entry').length} entries, Cycle ${state.currentCycle}.`, "success");
     } catch (err) {
       setStatus(dataActionStatus, "Import failed: file is not a valid House Points JSON backup.", "warning");
     }
@@ -717,7 +839,7 @@ function importJson(e) {
 }
 
 function buildPromptBlock() {
-  const label = `Week ${state.currentWeek}`;
+  const label = `Cycle ${state.currentCycle}`;
   const current = state.entries.filter(e => e.kind === "entry" && e.cutoffPeriod === label);
   if (!current.length) return null;
 
@@ -742,9 +864,9 @@ function buildPromptBlock() {
 function openPromptPreview() {
   clearStatusMessages();
   const block = buildPromptBlock();
-  if (!block) { setStatus(copyStatus, "No entries exist for the current week yet.", "warning"); return; }
+  if (!block) { setStatus(copyStatus, "No entries exist for the current cycle yet.", "warning"); return; }
   promptPreviewContent.textContent = block;
-  promptModalWeek.textContent = `Week ${state.currentWeek}`;
+  promptModalCycle.textContent = `Cycle ${state.currentCycle}`;
   promptModal.classList.add('visible');
 }
 async function copyFromModal() {
@@ -764,7 +886,7 @@ async function syncEntriesOnAppOpen() {
     const result = await callGoogleScript({ action: "getEntries" });
     const entries = Array.isArray(result.entries) ? result.entries : [];
     state.entries = entries.map(row => {
-      const kind = (row.cutoffMarker === "CUTOFF_END" || String(row.studentName).indexOf("--- END OF WEEK") === 0) ? "cutoff" : "entry";
+      const kind = (row.cutoffMarker === "CUTOFF_END" || String(row.studentName).indexOf("--- END OF") === 0) ? "cutoff" : "entry";
       const normalizedDate = normalizeDisplayDate(row.date);
       return { kind, entryId: row.entryId, date: normalizedDate, timestamp: row.timestamp, cutoffPeriod: row.cutoffPeriod, studentName: row.studentName, attribute: row.attribute, notes: row.notes, cutoffMarker: row.cutoffMarker };
     });
@@ -772,28 +894,30 @@ async function syncEntriesOnAppOpen() {
     state.nextEntryId = maxId + 1;
 
     const resetAt = localStorage.getItem('hpt_weekResetAt');
-    let lastCutoffWeek = 0;
+    let lastCutoffCycle = 0;
     state.entries.forEach(e => {
       if (e.kind === "cutoff") {
         if (resetAt && e.timestamp && e.timestamp < resetAt) return;
-        const m = String(e.studentName).match(/END OF WEEK (\d+)/);
-        if (m) { const n = parseInt(m[1], 10); if (!isNaN(n)) lastCutoffWeek = Math.max(lastCutoffWeek, n); }
+        // Backward-compatible: recognizes both old "END OF WEEK N" markers
+        // from before the cycle rename, and new "END OF CYCLE N" markers.
+        const m = String(e.studentName).match(/END OF (?:WEEK|CYCLE) (\d+)/);
+        if (m) { const n = parseInt(m[1], 10); if (!isNaN(n)) lastCutoffCycle = Math.max(lastCutoffCycle, n); }
       }
     });
-    state.currentWeek = lastCutoffWeek + 1;
-    localStorage.setItem('hpt_cachedEntries', JSON.stringify({ cachedAt: Date.now(), entries: state.entries, currentWeek: state.currentWeek, nextEntryId: state.nextEntryId }));
+    state.currentCycle = lastCutoffCycle + 1;
+    localStorage.setItem('hpt_cachedEntries', JSON.stringify({ cachedAt: Date.now(), entries: state.entries, currentCycle: state.currentCycle, nextEntryId: state.nextEntryId }));
     renderAttributeOptions();
-    renderWeekLabels(); renderRecords(); renderStats();
+    renderCycleLabels(); renderRecords(); renderStats();
   } catch (e) {
     const cached = localStorage.getItem('hpt_cachedEntries');
     if (cached) {
       try {
         const parsed = JSON.parse(cached);
         state.entries = parsed.entries || [];
-        state.currentWeek = parsed.currentWeek || 1;
+        state.currentCycle = parsed.currentCycle || parsed.currentWeek || 1;
         state.nextEntryId = parsed.nextEntryId || 1;
         renderAttributeOptions();
-        renderWeekLabels(); renderRecords(); renderStats();
+        renderCycleLabels(); renderRecords(); renderStats();
         setStatus(copyStatus, "Spreadsheet unreachable — loaded your last cached data instead.", "warning");
       } catch (e2) { /* keep in-memory state */ }
     }
@@ -827,11 +951,11 @@ async function syncStudentsOnAppOpen() {
   }
 }
 
-function renderWeekLabels() {
-  const label = `Week ${state.currentWeek}`;
-  headerWeekBadge.textContent = `Current cutoff period: ${label}`;
-  tab1WeekLabel.textContent = label;
-  tab2WeekLabel.textContent = label;
+function renderCycleLabels() {
+  const label = `Cycle ${state.currentCycle}`;
+  headerCycleBadge.textContent = `Current cutoff period: ${label}`;
+  tab1CycleLabel.textContent = label;
+  tab2CycleLabel.textContent = label;
 }
 function renderRecords() {
   if (!state.entries.length) {
@@ -865,16 +989,16 @@ function renderStats() {
     statsArea.innerHTML = `<div class="empty-state">No entries yet. Rankings appear after your first saved entry.</div>`;
     return;
   }
-  const wk = `Week ${state.currentWeek}`;
+  const cyclePeriod = `Cycle ${state.currentCycle}`;
   const studentTotals = state.students.map(name => {
     const all = actual.filter(e => e.studentName === name);
-    return { name, thisWeek: all.filter(e => e.cutoffPeriod === wk).length, allTime: all.length, entries: all };
+    return { name, thisCycle: all.filter(e => e.cutoffPeriod === cyclePeriod).length, allTime: all.length, entries: all };
   });
   const sorted = [...studentTotals].sort((a, b) => compareStudentRows(a, b, state.studentSort));
 
   const attrTotals = LEARNER_PROFILE_ATTRIBUTES.map(attr => {
     const all = actual.filter(e => e.attribute === attr);
-    return { attribute: attr, thisWeek: all.filter(e => e.cutoffPeriod === wk).length, allTime: all.length, entries: all };
+    return { attribute: attr, thisCycle: all.filter(e => e.cutoffPeriod === cyclePeriod).length, allTime: all.length, entries: all };
   });
   const attrSorted = [...attrTotals].sort((a, b) => compareAttrRows(a, b, state.attrSort));
 
@@ -893,7 +1017,7 @@ function renderStats() {
         <thead><tr>
           <th data-sort-key="rank">#</th>
           <th data-sort-key="name" ${sortKey === 'name' ? `data-sort-active="${sortDir}"` : ''}>Student</th>
-          <th data-sort-key="thisWeek" ${sortKey === 'thisWeek' ? `data-sort-active="${sortDir}"` : ''}>This Week</th>
+          <th data-sort-key="thisCycle" ${sortKey === 'thisCycle' ? `data-sort-active="${sortDir}"` : ''}>This Cycle</th>
           <th data-sort-key="allTime" ${sortKey === 'allTime' ? `data-sort-active="${sortDir}"` : ''}>All Time</th>
         </tr></thead>
         <tbody>${sorted.map((row, i) => {
@@ -904,7 +1028,7 @@ function renderStats() {
             const fd = formatDetailDate(e.timestamp || e.date);
             return `<tr class="student-detail-row" data-student="${escapeHtml(row.name)}"><td></td><td colspan="3"><div><strong>${escapeHtml(fd)}</strong> — ${escapeHtml(e.attribute)}${e.notes ? ': ' + escapeHtml(e.notes) : ''}</div></td></tr>`;
           }).join('');
-          return `<tr class="student-main-row ${rowClass}" data-student="${escapeHtml(row.name)}" style="cursor:pointer" title="Click to expand entries"><td class="mono">${i+1}</td><td>${escapeHtml(row.name)}${badge}</td><td class="mono">${row.thisWeek}</td><td class="mono">${row.allTime}</td></tr>${details}`;
+          return `<tr class="student-main-row ${rowClass}" data-student="${escapeHtml(row.name)}" style="cursor:pointer" title="Click to expand entries"><td class="mono">${i+1}</td><td>${escapeHtml(row.name)}${badge}</td><td class="mono">${row.thisCycle}</td><td class="mono">${row.allTime}</td></tr>${details}`;
         }).join('')}</tbody>
       </table>
       <div class="hint">Click a column header to sort. Click a student row to expand their entry history.</div>
@@ -915,7 +1039,7 @@ function renderStats() {
         <thead><tr>
           <th data-sort-key="rank">#</th>
           <th data-sort-key="attribute" ${attrSortKey === 'attribute' ? `data-sort-active="${attrSortDir}"` : ''}>Attribute</th>
-          <th data-sort-key="thisWeek" ${attrSortKey === 'thisWeek' ? `data-sort-active="${attrSortDir}"` : ''}>This Week</th>
+          <th data-sort-key="thisCycle" ${attrSortKey === 'thisCycle' ? `data-sort-active="${attrSortDir}"` : ''}>This Cycle</th>
           <th data-sort-key="allTime" ${attrSortKey === 'allTime' ? `data-sort-active="${attrSortDir}"` : ''}>All Time</th>
         </tr></thead>
         <tbody>${attrSorted.map((row, i) => {
@@ -929,7 +1053,7 @@ function renderStats() {
             .map(([name, count]) => `<div>${escapeHtml(name)}${count > 1 ? ` (x${count})` : ''}</div>`)
             .join('');
           const details = `<tr class="attr-detail-row" data-attribute="${escapeHtml(row.attribute)}"><td></td><td colspan="3">${studentRows || '<div class="hint">No entries yet.</div>'}</td></tr>`;
-          return `<tr class="attr-main-row ${rowClass}" data-attribute="${escapeHtml(row.attribute)}" style="cursor:pointer" title="Click to see students"><td class="mono">${i+1}</td><td>${escapeHtml(row.attribute)}${badge}</td><td class="mono">${row.thisWeek}</td><td class="mono">${row.allTime}</td></tr>${details}`;
+          return `<tr class="attr-main-row ${rowClass}" data-attribute="${escapeHtml(row.attribute)}" style="cursor:pointer" title="Click to see students"><td class="mono">${i+1}</td><td>${escapeHtml(row.attribute)}${badge}</td><td class="mono">${row.thisCycle}</td><td class="mono">${row.allTime}</td></tr>${details}`;
         }).join('')}</tbody>
       </table>
       <div class="hint">Click a column header to sort. Click an attribute row to see which students earned it and how many times.</div>
@@ -979,8 +1103,8 @@ function compareStudentRows(a, b, sort) {
   const d = sort.direction === "asc" ? 1 : -1;
   switch (sort.column) {
     case "name": return d * a.name.localeCompare(b.name);
-    case "thisWeek": return d * (a.thisWeek - b.thisWeek) || a.name.localeCompare(b.name);
-    case "allTime": return d * (a.allTime - b.allTime) || (a.thisWeek - b.thisWeek) || a.name.localeCompare(b.name);
+    case "thisCycle": return d * (a.thisCycle - b.thisCycle) || a.name.localeCompare(b.name);
+    case "allTime": return d * (a.allTime - b.allTime) || (a.thisCycle - b.thisCycle) || a.name.localeCompare(b.name);
     default: return 0;
   }
 }
@@ -988,8 +1112,8 @@ function compareAttrRows(a, b, sort) {
   const d = sort.direction === "asc" ? 1 : -1;
   switch (sort.column) {
     case "attribute": return d * a.attribute.localeCompare(b.attribute);
-    case "thisWeek": return d * (a.thisWeek - b.thisWeek) || (b.allTime - a.allTime) || a.attribute.localeCompare(b.attribute);
-    case "allTime": return d * (a.allTime - b.allTime) || (b.thisWeek - a.thisWeek) || a.attribute.localeCompare(b.attribute);
+    case "thisCycle": return d * (a.thisCycle - b.thisCycle) || (b.allTime - a.allTime) || a.attribute.localeCompare(b.attribute);
+    case "allTime": return d * (a.allTime - b.allTime) || (b.thisCycle - a.thisCycle) || a.attribute.localeCompare(b.attribute);
     default: return 0;
   }
 }
@@ -1018,6 +1142,16 @@ async function pushEntriesToGoogleSheet(rows) {
   } catch (e) {
     queuePendingSync({ type: "appendEntries", payload: { action: "appendEntries", rows } });
     setStatus(copyStatus, "Saved in app, but the spreadsheet could not be reached. Will retry automatically.", "warning");
+    updatePendingSyncBanner();
+  }
+}
+async function pushReplaceEntryToGoogleSheet(row) {
+  if (!runtimeScriptUrl) return;
+  try {
+    await callGoogleScript({ action: "replaceEntry", entryId: row.entryId, row });
+  } catch (e) {
+    queuePendingSync({ type: "replaceEntry", payload: { action: "replaceEntry", entryId: row.entryId, row } });
+    setStatus(copyStatus, "Saved in app, but the replacement could not be synced to the spreadsheet. Will retry automatically.", "warning");
     updatePendingSyncBanner();
   }
 }
