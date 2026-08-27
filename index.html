@@ -110,18 +110,31 @@ th[data-sort-active]::after { content: attr(data-sort-active); margin-left:0.4em
 .no-persistence-warning.visible { display:block; }
 .pending-sync-banner { background:#fdeeee; border:1px solid #ed1d06; color:#7a1d10; border-radius: var(--radius-sm); padding: var(--space-3); font-size: var(--text-sm); margin-top: var(--space-3); display:none; align-items:center; justify-content:space-between; gap: var(--space-2); flex-wrap:wrap; }
 .pending-sync-banner.visible { display:flex; }
+.custom-select { position:relative; }
+.custom-select-trigger { width:100%; text-align:left; border:1px solid var(--color-border); border-radius: var(--radius-md); padding:0.75rem 0.85rem; background:#fff; display:flex; align-items:center; justify-content:space-between; gap: var(--space-2); }
+.custom-select-trigger::after { content:"▾"; color: var(--color-text-muted); font-size:0.8em; }
+.custom-select-trigger .swatch { display:inline-block; width:0.6rem; height:0.6rem; border-radius:50%; margin-right:0.5rem; flex-shrink:0; }
+.custom-select-panel { display:none; position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:50; background:#fff; border:1px solid var(--color-border); border-radius: var(--radius-md); box-shadow:0 8px 20px rgba(28,25,19,0.15); max-height:320px; overflow:auto; }
+.custom-select-panel.open { display:block; }
+.custom-select-option { display:flex; align-items:center; gap:0.5rem; padding:0.65rem 0.85rem; cursor:pointer; font-weight:600; }
+.custom-select-option:hover { background: var(--color-surface-2); }
+.custom-select-option .swatch { display:inline-block; width:0.6rem; height:0.6rem; border-radius:50%; flex-shrink:0; }
+.custom-select-option.unused { color:#ed1d06; }
+.custom-select-option.unused .swatch { background:#ed1d06; }
+.custom-select-option.used { color:#28251d; }
+.custom-select-option.used .swatch { background:#437a22; }
+.custom-select-option .check { margin-left:auto; opacity:0; }
+.custom-select-option.active .check { opacity:1; }
 @media (max-width: 980px) { .form-grid, .stats-grid { grid-template-columns:1fr; } .student-list { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
 
-<!-- Loading overlay -->
 <div class="loading-overlay" id="loadingOverlay" role="status" aria-live="polite">
   <div class="spinner"></div>
   <p class="loading-msg" id="loadingMsg">Loading...</p>
 </div>
 
-<!-- Prompt preview modal -->
 <div class="modal-backdrop" id="promptModal" role="dialog" aria-modal="true" aria-labelledby="promptModalTitle">
   <div class="modal-box">
     <h3 id="promptModalTitle">Prompt Block Preview <span id="promptModalWeek"></span></h3>
@@ -133,7 +146,6 @@ th[data-sort-active]::after { content: attr(data-sort-active); margin-left:0.4em
   </div>
 </div>
 
-<!-- Undo cutoff toast -->
 <div class="undo-toast" id="undoToast" role="status">
   <span id="undoToastMsg">Week closed.</span>
   <button id="undoToastBtn">Undo</button>
@@ -192,8 +204,12 @@ th[data-sort-active]::after { content: attr(data-sort-active); margin-left:0.4em
 
         <div class="stack">
           <div class="field-card">
-            <label class="field-label" for="attributeSelect">IB PYP Learner Profile attribute</label>
-            <select id="attributeSelect"></select>
+            <label class="field-label" id="attributeSelectLabel">IB PYP Learner Profile attribute</label>
+            <div class="custom-select" id="attributeCustomSelect">
+              <button type="button" class="custom-select-trigger" id="attributeSelectTrigger" aria-haspopup="listbox" aria-expanded="false"></button>
+              <div class="custom-select-panel" id="attributeSelectPanel" role="listbox" aria-labelledby="attributeSelectLabel"></div>
+            </div>
+            <div class="hint">🔴 Red = not yet assigned to anyone this week. 🟢 Green = already used this week. Resets every new week.</div>
           </div>
           <div class="field-card">
             <label class="field-label" for="teacherNotes">Reason / Teacher Notes</label>
@@ -265,7 +281,6 @@ th[data-sort-active]::after { content: attr(data-sort-active); margin-left:0.4em
 const STUDENT_LIST = ["Aisha Khan","Ben Carter","Chloe Smith","Daniel Lopez","Eva Patel","Finn Johnson","Grace Wilson","Hugo Martinez","Isla Brown","Jacob Taylor","Layla Thomas","Mason White","Nora Garcia","Oscar Harris","Poppy Martin","Rayan Clark","Sofia Lewis","Theo Walker","Uma Hall","Zara Young"];
 const LEARNER_PROFILE_ATTRIBUTES = ["Inquirer","Knowledgeable","Thinker","Communicator","Principled","Open-minded","Caring","Risk-taker","Balanced","Reflective"];
 
-// Runtime-editable script URL, persisted in localStorage so it survives reloads.
 let runtimeScriptUrl = localStorage.getItem('hpt_scriptUrl') || "https://script.google.com/macros/s/AKfycbyr0lTzE8m4b-aez4zj46aBRUT8bFmnYlmUcYR3qDxnN1L9NLYrWmJWD1nlykKtNgc/exec";
 const SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1fkC7_SA6vWDII5TqN9TuLnrj1k0lJ6g4jaRQAVioju4/edit?gid=0#gid=0";
 
@@ -280,18 +295,18 @@ const state = {
   studentSort: { column: "allTime", direction: "desc" },
   attrSort: { column: "allTime", direction: "desc" },
   undoStack: [],
-  // Sync-failure fix: queue of rows/actions that failed to reach the sheet, retried automatically and manually.
-  pendingSync: JSON.parse(localStorage.getItem('hpt_pendingSync') || '[]')
+  pendingSync: JSON.parse(localStorage.getItem('hpt_pendingSync') || '[]'),
+  selectedAttribute: LEARNER_PROFILE_ATTRIBUTES[0]
 };
 
-// --- DOM refs ---
 const tabButtons = Array.from(document.querySelectorAll('.tab-button'));
 const tabPanels = Array.from(document.querySelectorAll('.tab-panel'));
 const studentListEl = document.getElementById('studentList');
 const selectionTagsEl = document.getElementById('selectionTags');
 const selectedCountLabel = document.getElementById('selectedCountLabel');
 const studentSearch = document.getElementById('studentSearch');
-const attributeSelect = document.getElementById('attributeSelect');
+const attributeSelectTrigger = document.getElementById('attributeSelectTrigger');
+const attributeSelectPanel = document.getElementById('attributeSelectPanel');
 const teacherNotes = document.getElementById('teacherNotes');
 const saveStatus = document.getElementById('saveStatus');
 const copyStatus = document.getElementById('copyStatus');
@@ -323,7 +338,6 @@ const pendingSyncBanner = document.getElementById('pendingSyncBanner');
 const pendingSyncMsg = document.getElementById('pendingSyncMsg');
 const retrySyncBtn = document.getElementById('retrySyncBtn');
 
-// --- Initialize ---
 async function initialize() {
   renderAttributeOptions();
   renderWeekLabels();
@@ -344,7 +358,6 @@ async function initialize() {
 
   updatePersistenceWarning();
   updatePendingSyncBanner();
-  // Sync-failure fix: try flushing any queued rows left over from a previous failed session.
   if (state.pendingSync.length) {
     await flushPendingSync();
   }
@@ -372,8 +385,19 @@ function wireEvents() {
   importJsonInput.addEventListener('change', importJson);
   retrySyncBtn.addEventListener('click', () => flushPendingSync(true));
 
-  // Sync-failure fix: retry automatically when the browser regains connectivity.
   window.addEventListener('online', () => flushPendingSync());
+
+  attributeSelectTrigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    attributeSelectPanel.classList.toggle('open');
+    attributeSelectTrigger.setAttribute('aria-expanded', attributeSelectPanel.classList.contains('open') ? 'true' : 'false');
+  });
+  document.addEventListener('click', (e) => {
+    if (!document.getElementById('attributeCustomSelect').contains(e.target)) {
+      attributeSelectPanel.classList.remove('open');
+      attributeSelectTrigger.setAttribute('aria-expanded', 'false');
+    }
+  });
 }
 
 function showLoading(msg) { loadingMsg.textContent = msg || "Loading..."; loadingOverlay.classList.add('visible'); }
@@ -385,11 +409,41 @@ function switchTab(tabId) {
   tabPanels.forEach(panel => panel.classList.toggle('active', panel.id === tabId));
 }
 
+// --- Custom attribute dropdown (native <select> options can't be reliably colored
+// cross-browser/OS, so this is a fully custom-rendered dropdown instead). ---
 function renderAttributeOptions() {
-  attributeSelect.innerHTML = LEARNER_PROFILE_ATTRIBUTES.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+  const wk = `Week ${state.currentWeek}`;
+  const usedThisWeek = new Set(
+    state.entries.filter(e => e.kind === "entry" && e.cutoffPeriod === wk).map(e => e.attribute)
+  );
+  if (!LEARNER_PROFILE_ATTRIBUTES.includes(state.selectedAttribute)) {
+    state.selectedAttribute = LEARNER_PROFILE_ATTRIBUTES[0];
+  }
+
+  attributeSelectPanel.innerHTML = LEARNER_PROFILE_ATTRIBUTES.map(attr => {
+    const used = usedThisWeek.has(attr);
+    const cls = used ? 'used' : 'unused';
+    const active = attr === state.selectedAttribute ? 'active' : '';
+    return `<div class="custom-select-option ${cls} ${active}" data-attribute="${escapeHtml(attr)}" role="option" aria-selected="${attr === state.selectedAttribute}">
+      <span class="swatch"></span>
+      <span>${escapeHtml(attr)}</span>
+      <span class="check">✓</span>
+    </div>`;
+  }).join('');
+
+  attributeSelectPanel.querySelectorAll('.custom-select-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      state.selectedAttribute = opt.getAttribute('data-attribute');
+      renderAttributeOptions();
+      attributeSelectPanel.classList.remove('open');
+      attributeSelectTrigger.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  const selUsed = usedThisWeek.has(state.selectedAttribute);
+  attributeSelectTrigger.innerHTML = `<span><span class="swatch" style="background:${selUsed ? '#437a22' : '#ed1d06'};"></span>${escapeHtml(state.selectedAttribute)}</span>`;
 }
 
-// --- Student checklist ---
 function renderStudentChecklist() {
   const term = studentSearch.value.trim().toLowerCase();
   const visible = state.students.filter(n => n.toLowerCase().includes(term));
@@ -433,9 +487,6 @@ function selectAllVisibleStudents() {
 }
 function clearSelection() { state.selectedStudents.clear(); renderStudentChecklist(); updateSelectionSummary(); }
 
-// --- Formula-injection fix ---
-// Any cell value that would be interpreted by Sheets as a formula/lookup trigger
-// (=, +, -, @, tab, CR) gets a leading apostrophe so Sheets always stores it as plain text.
 function sanitizeForSheet(value) {
   let v = value === null || value === undefined ? "" : String(value);
   v = v.replace(/[\r\n\t]/g, " ").trim();
@@ -443,14 +494,13 @@ function sanitizeForSheet(value) {
   return v;
 }
 
-// --- Save entry ---
 async function saveEntry() {
   clearStatusMessages();
   if (!state.selectedStudents.size) {
     setStatus(saveStatus, "Select at least one student before saving.", "warning");
     return;
   }
-  const attribute = sanitizeForSheet(attributeSelect.value);
+  const attribute = sanitizeForSheet(state.selectedAttribute);
   const notes = sanitizeForSheet(teacherNotes.value.trim());
   const now = new Date();
   const date = formatDate(now);
@@ -469,6 +519,7 @@ async function saveEntry() {
   }));
 
   state.entries.push(...newRows);
+  renderAttributeOptions();
   renderRecords(); renderStats();
   setStatus(saveStatus, `Saved ${newRows.length} entr${newRows.length === 1 ? 'y' : 'ies'} for ${period}.`, "success");
   teacherNotes.value = "";
@@ -478,7 +529,6 @@ async function saveEntry() {
   updatePendingSyncBanner();
 }
 
-// --- Cut off week with undo ---
 async function cutOffWeek() {
   clearStatusMessages();
   if (!window.confirm(`Close Week ${state.currentWeek} and start Week ${state.currentWeek + 1}?`)) return;
@@ -500,6 +550,7 @@ async function cutOffWeek() {
   };
   state.entries.push(cutoffRow);
   state.currentWeek += 1;
+  renderAttributeOptions();
   renderWeekLabels(); renderRecords(); renderStats();
 
   undoToastMsg.textContent = `Week ${currentWeek} closed. Now on Week ${state.currentWeek}.`;
@@ -510,32 +561,30 @@ async function cutOffWeek() {
   await pushEntriesToGoogleSheet([cutoffRow]);
   updatePendingSyncBanner();
 }
-// --- Restart week count (does not delete any entries, just resets the counter/label) ---
-function restartWeekCount() {
-  clearStatusMessages();
-  if (!window.confirm("Restart the week counter back to Week 1? Existing entries and their recorded week labels are kept as-is; only new entries will use the new count.")) return;
-  state.currentWeek = 1;
-  state.undoStack = [];
-  // Persist the reset moment so a future spreadsheet sync doesn't recompute an
-  // old week number from cutoff rows that existed before this restart.
-  const resetAt = new Date().toISOString();
-  localStorage.setItem('hpt_weekResetAt', resetAt);
-  renderWeekLabels(); renderRecords(); renderStats();
-  setStatus(copyStatus, "Week count restarted. You are now on Week 1.", "success");
-}
-
 function undoCutoff() {
   const snapshot = state.undoStack.pop();
   if (!snapshot) return;
   state.entries = snapshot.entries;
   state.currentWeek = snapshot.week;
   state.nextEntryId = snapshot.nextId;
+  renderAttributeOptions();
   renderWeekLabels(); renderRecords(); renderStats();
   undoToast.classList.remove('visible');
   setStatus(copyStatus, `Undo: Week ${snapshot.week} re-opened. Note: if the cutoff row already reached the spreadsheet, delete its row there manually to stay in sync.`, "success");
 }
 
-// --- Import students ---
+function restartWeekCount() {
+  clearStatusMessages();
+  if (!window.confirm("Restart the week counter back to Week 1? Existing entries and their recorded week labels are kept as-is; only new entries will use the new count.")) return;
+  state.currentWeek = 1;
+  state.undoStack = [];
+  const resetAt = new Date().toISOString();
+  localStorage.setItem('hpt_weekResetAt', resetAt);
+  renderAttributeOptions();
+  renderWeekLabels(); renderRecords(); renderStats();
+  setStatus(copyStatus, "Week count restarted. You are now on Week 1.", "success");
+}
+
 async function importStudentsToSpreadsheet() {
   clearStatusMessages();
   const imported = parseStudentImport(studentImportBox.value);
@@ -559,7 +608,6 @@ async function importStudentsToSpreadsheet() {
     renderStudentChecklist();
     setStatus(studentImportStatus, `${imported.length} students saved to spreadsheet.`, "success");
   } catch (e) {
-    // Sync-failure fix: queue the action instead of just warning and losing it.
     queuePendingSync({ type: "replaceStudents", payload: { action: "replaceStudents", students: imported.map(sanitizeForSheet) } });
     state.studentSourceLabel = "imported (pending sync to spreadsheet)";
     renderStudentChecklist();
@@ -568,7 +616,6 @@ async function importStudentsToSpreadsheet() {
   }
 }
 
-// --- Settings: editable script URL ---
 function saveScriptUrl() {
   const val = scriptUrlInput.value.trim();
   if (val && !val.startsWith("https://script.google.com")) {
@@ -581,7 +628,6 @@ function saveScriptUrl() {
   updatePersistenceWarning();
 }
 
-// --- Sync-failure fix: persistent pending-sync queue ---
 function queuePendingSync(item) {
   item.queuedAt = new Date().toISOString();
   state.pendingSync.push(item);
@@ -617,7 +663,6 @@ async function flushPendingSync(manual) {
   }
 }
 
-// --- Persistence warning ---
 function updatePersistenceWarning() {
   if (!runtimeScriptUrl && state.entries.filter(e => e.kind === "entry").length > 0) {
     noPersistenceWarning.classList.add('visible');
@@ -626,7 +671,6 @@ function updatePersistenceWarning() {
   }
 }
 
-// --- JSON export / import (manual backup, doubles as scalability safety net) ---
 function exportJson() {
   const payload = JSON.stringify({
     exportedAt: new Date().toISOString(),
@@ -660,6 +704,7 @@ function importJson(e) {
         state.students = normalizeStudentNames(data.students);
         state.studentSourceLabel = "imported JSON backup";
       }
+      renderAttributeOptions();
       renderWeekLabels(); renderRecords(); renderStats(); renderStudentChecklist();
       updatePersistenceWarning();
       setStatus(dataActionStatus, `Backup loaded: ${data.entries.filter(r=>r.kind==='entry').length} entries, Week ${state.currentWeek}.`, "success");
@@ -671,13 +716,11 @@ function importJson(e) {
   reader.readAsText(file);
 }
 
-// --- Prompt preview / copy ---
 function buildPromptBlock() {
   const label = `Week ${state.currentWeek}`;
   const current = state.entries.filter(e => e.kind === "entry" && e.cutoffPeriod === label);
   if (!current.length) return null;
 
-  // Group entries that share the same attribute AND the same notes text into one shared comment line.
   const groups = [];
   current.forEach(e => {
     const key = `${e.attribute}|||${e.notes.trim().toLowerCase()}`;
@@ -686,9 +729,8 @@ function buildPromptBlock() {
     if (!g.names.includes(e.studentName)) g.names.push(e.studentName);
   });
 
-  // Find the most recent Friday on/before today for the "WEEK OF" header.
   const today = new Date();
-  const dayOfWeek = today.getDay(); // 0=Sun..6=Sat, Friday=5
+  const dayOfWeek = today.getDay();
   const diffToFriday = (dayOfWeek - 5 + 7) % 7;
   const friday = new Date(today);
   friday.setDate(today.getDate() - diffToFriday);
@@ -716,7 +758,6 @@ async function copyFromModal() {
   }
 }
 
-// --- Google Sheets sync ---
 async function syncEntriesOnAppOpen() {
   if (!runtimeScriptUrl) return;
   try {
@@ -724,9 +765,6 @@ async function syncEntriesOnAppOpen() {
     const entries = Array.isArray(result.entries) ? result.entries : [];
     state.entries = entries.map(row => {
       const kind = (row.cutoffMarker === "CUTOFF_END" || String(row.studentName).indexOf("--- END OF WEEK") === 0) ? "cutoff" : "entry";
-      // Bug fix: Google Sheets auto-converts date-like text into real Date cells, so values
-      // read back via getEntries can arrive as ISO timestamps instead of "03 Aug 2026" text.
-      // Normalize here so the Record table always shows a consistent, readable date.
       const normalizedDate = normalizeDisplayDate(row.date);
       return { kind, entryId: row.entryId, date: normalizedDate, timestamp: row.timestamp, cutoffPeriod: row.cutoffPeriod, studentName: row.studentName, attribute: row.attribute, notes: row.notes, cutoffMarker: row.cutoffMarker };
     });
@@ -737,20 +775,16 @@ async function syncEntriesOnAppOpen() {
     let lastCutoffWeek = 0;
     state.entries.forEach(e => {
       if (e.kind === "cutoff") {
-        // Ignore cutoff rows that existed before the last "Restart Week Count" click,
-        // so the sheet's older markers can't override a deliberate reset.
         if (resetAt && e.timestamp && e.timestamp < resetAt) return;
         const m = String(e.studentName).match(/END OF WEEK (\d+)/);
         if (m) { const n = parseInt(m[1], 10); if (!isNaN(n)) lastCutoffWeek = Math.max(lastCutoffWeek, n); }
       }
     });
     state.currentWeek = lastCutoffWeek + 1;
-    // Scalability/caching fix: cache the fetched dataset locally so a reload
-    // doesn't need to wait on the network round trip again this session.
     localStorage.setItem('hpt_cachedEntries', JSON.stringify({ cachedAt: Date.now(), entries: state.entries, currentWeek: state.currentWeek, nextEntryId: state.nextEntryId }));
+    renderAttributeOptions();
     renderWeekLabels(); renderRecords(); renderStats();
   } catch (e) {
-    // Sync-failure fix: fall back to last-known-good cache instead of an empty blank state.
     const cached = localStorage.getItem('hpt_cachedEntries');
     if (cached) {
       try {
@@ -758,6 +792,7 @@ async function syncEntriesOnAppOpen() {
         state.entries = parsed.entries || [];
         state.currentWeek = parsed.currentWeek || 1;
         state.nextEntryId = parsed.nextEntryId || 1;
+        renderAttributeOptions();
         renderWeekLabels(); renderRecords(); renderStats();
         setStatus(copyStatus, "Spreadsheet unreachable — loaded your last cached data instead.", "warning");
       } catch (e2) { /* keep in-memory state */ }
@@ -792,7 +827,6 @@ async function syncStudentsOnAppOpen() {
   }
 }
 
-// --- Render helpers ---
 function renderWeekLabels() {
   const label = `Week ${state.currentWeek}`;
   headerWeekBadge.textContent = `Current cutoff period: ${label}`;
@@ -810,6 +844,20 @@ function renderRecords() {
     : `<tr><td class="mono">${escapeHtml(String(e.entryId))}</td><td>${escapeHtml(e.date)}</td><td>${escapeHtml(e.cutoffPeriod)}</td><td>${escapeHtml(e.studentName)}</td><td>${escapeHtml(e.attribute)}</td><td>${escapeHtml(e.notes)}</td></tr>`
   ).join('');
   recordArea.innerHTML = `<div class="table-wrap"><table class="record-table"><thead><tr><th>Entry ID</th><th>Date</th><th>Cutoff Period</th><th>Student Name</th><th>Learner Profile Attribute</th><th>Teacher Notes</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function computeRankFlags(rows, key) {
+  const values = [...new Set(rows.map(r => r[key]))];
+  const desc = [...values].sort((a, b) => b - a);
+  const asc = [...values].sort((a, b) => a - b);
+  const topValues = new Set(desc.slice(0, 3));
+  const bottomValues = new Set(asc.slice(0, 3));
+  const flags = new Map();
+  rows.forEach(r => {
+    const v = r[key];
+    if (topValues.has(v)) flags.set(r, 'top');
+    else if (bottomValues.has(v)) flags.set(r, 'bottom');
+  });
+  return flags;
 }
 function renderStats() {
   const actual = state.entries.filter(e => e.kind === "entry");
@@ -927,7 +975,6 @@ function renderStats() {
   });
 }
 
-// --- Utilities ---
 function compareStudentRows(a, b, sort) {
   const d = sort.direction === "asc" ? 1 : -1;
   switch (sort.column) {
@@ -937,21 +984,6 @@ function compareStudentRows(a, b, sort) {
     default: return 0;
   }
 }
-function computeRankFlags(rows, key) {
-  const values = [...new Set(rows.map(r => r[key]))];
-  const desc = [...values].sort((a, b) => b - a);
-  const asc = [...values].sort((a, b) => a - b);
-  const topValues = new Set(desc.slice(0, 3));
-  const bottomValues = new Set(asc.slice(0, 3));
-  const flags = new Map();
-  rows.forEach(r => {
-    const v = r[key];
-    if (topValues.has(v)) flags.set(r, 'top');
-    else if (bottomValues.has(v)) flags.set(r, 'bottom');
-  });
-  return flags;
-}
-
 function compareAttrRows(a, b, sort) {
   const d = sort.direction === "asc" ? 1 : -1;
   switch (sort.column) {
@@ -979,7 +1011,6 @@ function normalizeStudentNames(list) {
   }).sort((a, b) => a.localeCompare(b));
 }
 
-// --- Sync-failure fix: pushEntries now queues on failure instead of just warning ---
 async function pushEntriesToGoogleSheet(rows) {
   if (!runtimeScriptUrl) return;
   try {
